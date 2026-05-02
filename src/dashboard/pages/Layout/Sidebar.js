@@ -75,7 +75,6 @@ const Sidebar = () => {
         { title: " Delay Compensation", path: "/income/nft_delay" },
         { title: "MileStone Reward", path: "/income/direct" },
         { title: "NFT Wallet History", path: "/wallet_history" },
-
       ],
     },
 
@@ -89,7 +88,6 @@ const Sidebar = () => {
       ],
     },
     { title: "Profile", icon: <FaUserCog />, path: "/profile" },
-
 
     {
       title: "Logout",
@@ -118,8 +116,9 @@ const Sidebar = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static top-0 left-0 z-50 h-full w-64 bg-[#0d1a2d] text-white flex flex-col transform transition-transform duration-300 ease-in-out ${showSidebar ? "translate-x-0" : "-translate-x-full"
-          } lg:translate-x-0`}
+        className={`fixed lg:static top-0 left-0 z-50 h-full w-64 bg-[#0d1a2d] text-white flex flex-col transform transition-transform duration-300 ease-in-out ${
+          showSidebar ? "translate-x-0" : "-translate-x-full"
+        } lg:translate-x-0`}
       >
         {/* Mobile Sidebar Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-700 lg:hidden">
@@ -137,87 +136,86 @@ const Sidebar = () => {
         {/* Desktop Sidebar Header */}
         <div className="hidden lg:flex text-xl font-bold p-4 border-b border-gray-700 items-center justify-center space-x-2">
           <img src={logo} alt="" />
-
         </div>
 
         {/* Menu Items */}
         <nav className="flex-1 p-2 space-y-1 text-sm overflow-y-auto example">
-        {menuItems.map((item, i) => {
-  const isMenuActive =
-    activeMenu === item.title ||
-    activeMenu.startsWith(`${item.title} >`);
-  const isSubOpen = activeSubMenu === item.title;
+          {menuItems.map((item, i) => {
+            const isMenuActive =
+              activeMenu === item.title ||
+              activeMenu.startsWith(`${item.title} >`);
+            const isSubOpen = activeSubMenu === item.title;
 
-  return (
-    <div key={i} className="border-b border-gray-700 pb-1 mb-1">
-      {/* Main Menu */}
-      <div
-        onClick={() => {
-          if (item.subItems) {
-            // Only toggle submenu if it has subitems
-            handleMenuClick(item.title, true);
-          } else if (item.path) {
-            // For simple menu items -> open in new tab
-            window.open(item.path, "_blank");
-          } else if (item.onClick) {
-            item.onClick();
-          }
-        }}
-        className={`flex items-center justify-between p-2 rounded cursor-pointer transition font-medium ${
-          isMenuActive
-            ? "bg-gold-color text-black"
-            : "hover:bg-gray-800 text-white"
-        }`}
-      >
-        <div className="flex gap-2 items-center space-x-2 pl-3">
-          <span
-            className={`text-lg ${
-              isMenuActive ? "text-black" : "text-color"
-            }`}
-          >
-            {item.icon}
-          </span>
-          <span>{item.title}</span>
-        </div>
-        {item.subItems && (
-          <span>
-            {isSubOpen ? <FaAngleDown /> : <FaAngleRight />}
-          </span>
-        )}
-      </div>
-
-      {/* Submenu */}
-      {item.subItems && isSubOpen && (
-        <div className="ml-8 mt-1 space-y-1">
-          {item.subItems.map((sub, index) => {
-            const isSubActive =
-              activeMenu === `${item.title} > ${sub.title}`;
             return (
-              <div
-                key={index}
-                onClick={() => {
-                  handleSubItemClick(item.title, sub);
-                  if (sub.path) {
-                    window.open(sub.path, "_blank");
-                  }
-                }}
-                className={`px-3 py-1 rounded cursor-pointer transition ${
-                  isSubActive
-                    ? "bg-gold-color text-black"
-                    : "hover:bg-gray-700 text-white"
-                }`}
-              >
-                {sub.title}
+              <div key={i} className="border-b border-gray-700 pb-1 mb-1">
+                {/* Main Menu */}
+                <div
+                  onClick={() => {
+                    if (item.subItems) {
+                      // Only toggle submenu if it has subitems
+                      handleMenuClick(item.title, true);
+                    } else if (item.path) {
+                      // For simple menu items -> open in new tab
+                      // window.open(item.path, "_blank");
+                      navigate(item.path);
+                    } else if (item.onClick) {
+                      item.onClick();
+                    }
+                  }}
+                  className={`flex items-center justify-between p-2 rounded cursor-pointer transition font-medium ${
+                    isMenuActive
+                      ? "bg-gold-color text-black"
+                      : "hover:bg-gray-800 text-white"
+                  }`}
+                >
+                  <div className="flex gap-2 items-center space-x-2 pl-3">
+                    <span
+                      className={`text-lg ${
+                        isMenuActive ? "text-black" : "text-color"
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span>{item.title}</span>
+                  </div>
+                  {item.subItems && (
+                    <span>
+                      {isSubOpen ? <FaAngleDown /> : <FaAngleRight />}
+                    </span>
+                  )}
+                </div>
+
+                {/* Submenu */}
+                {item.subItems && isSubOpen && (
+                  <div className="ml-8 mt-1 space-y-1">
+                    {item.subItems.map((sub, index) => {
+                      const isSubActive =
+                        activeMenu === `${item.title} > ${sub.title}`;
+                      return (
+                        <div
+                          key={index}
+                          onClick={() => {
+                            handleSubItemClick(item.title, sub);
+                            if (sub.path) {
+                              // window.open(sub.path, "_blank");
+                              navigate(sub.path);
+                            }
+                          }}
+                          className={`px-3 py-1 rounded cursor-pointer transition ${
+                            isSubActive
+                              ? "bg-gold-color text-black"
+                              : "hover:bg-gray-700 text-white"
+                          }`}
+                        >
+                          {sub.title}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
-        </div>
-      )}
-    </div>
-  );
-})}
-
-
         </nav>
       </aside>
     </>

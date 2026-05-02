@@ -44,7 +44,7 @@ const Dashboard = () => {
   const pageIntervalRef = useRef(null);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
   const [payoutAmount, setPayoutAmount] = useState("");
-  const [user_nft, set_nft_data] = useState([])
+  const [user_nft, set_nft_data] = useState([]);
   const [balances, setBalances] = useState({ bnb: "0", usd: "0" });
   const usdTokenAddress = token_contract;
   const loginwalletAddress =
@@ -167,10 +167,7 @@ const Dashboard = () => {
         sendTokenTransaction(nft_id, nft_amount);
       } else {
         isBuyingRef.current = false;
-        if (
-          user_nft?.result?.currPage &&
-          user_nft?.result?.totalPage
-        ) {
+        if (user_nft?.result?.currPage && user_nft?.result?.totalPage) {
           const { currPage, totalPage } = user_nft?.result;
           startAutoPagination(currPage, totalPage);
         }
@@ -458,7 +455,7 @@ const Dashboard = () => {
       setLoding(true);
       const res = await apiConnectorPost(endpoint?.trading, {
         nft_id,
-        trad_type: "BUY"
+        trad_type: "BUY",
       });
       if (res?.data?.success) {
         Swal.fire({
@@ -560,23 +557,22 @@ const Dashboard = () => {
   );
   const user_profile = profile?.data?.result?.[0] || {};
 
-
   const getNFTData = async (search) => {
     try {
       const res = await apiConnectorPost(endpoint?.get_nft, {
         search: search,
         page: page,
         count: "12",
-        isreserve: "no"
-      })
-      set_nft_data(res?.data || [])
+        isreserve: "no",
+      });
+      set_nft_data(res?.data || []);
     } catch (e) {
-      alert(e.message)
+      alert(e.message);
     }
-  }
+  };
   useEffect(() => {
     getNFTData();
-  }, [page])
+  }, [page]);
 
   const { data: count_dashborad, refetch: incomerefetch } = useQuery(
     ["get_count_dashborad"],
@@ -674,7 +670,6 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-
   useEffect(() => {
     if (
       !isBuyingRef.current &&
@@ -749,8 +744,9 @@ const Dashboard = () => {
             onClick={handleFullRefresh}
             className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md font-semibold transition"
           >
-
-            <Refresh className={`${loding ? "animate-spin" : ""} !text-white`} />
+            <Refresh
+              className={`${loding ? "animate-spin" : ""} !text-white`}
+            />
             Refresh
           </button>
         </div>
@@ -776,8 +772,8 @@ const Dashboard = () => {
                     onClick={() =>
                       functionTOCopy(
                         frontend +
-                        "/register?referral_id=" +
-                        user_profile?.lgn_cust_id
+                          "/register?referral_id=" +
+                          user_profile?.lgn_cust_id
                       )
                     }
                   >
@@ -804,7 +800,6 @@ const Dashboard = () => {
 
               {/* User Profile Details */}
               <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm font-medium mb-4">
-
                 <InfoItem
                   label="Current Package"
                   value={user_profile?.m03_pkg_name || "N/A"}
@@ -824,7 +819,7 @@ const Dashboard = () => {
                   value={
                     Number(
                       Number(user_profile?.total_leverage || 0) -
-                      Number(user_profile?.used_leverage || 0)
+                        Number(user_profile?.used_leverage || 0)
                     ) || "0"
                   }
                 />
@@ -844,7 +839,7 @@ const Dashboard = () => {
                   />
                   <button
                     type="button"
-                    onClick={() => navigate('/nft_fund')}
+                    onClick={() => navigate("/nft_fund")}
                     className="bg-green-700 hover:bg-green-500 text-white font-semibold h-fit p-2 rounded transition w-fit"
                   >
                     Deposit
@@ -856,8 +851,6 @@ const Dashboard = () => {
                   >
                     Payout
                   </button>
-
-
                 </div>
               </div>
               <p className="break-words text-xs">{loginwalletAddress}</p>
@@ -919,7 +912,6 @@ const Dashboard = () => {
             </h2>
             {user_nft?.result?.isShow && (
               <div className="flex lg:flex-row flex-col gap-2 py-5">
-
                 <input
                   type="text"
                   name="search"
@@ -949,7 +941,6 @@ const Dashboard = () => {
                 >
                   Clear
                 </button>
-
               </div>
             )}
 
@@ -1003,7 +994,7 @@ const Dashboard = () => {
                   <div className="flex justify-between">
                     <div className="flex flex-col">
                       {user_nft?.result?.isShow && (
-                      <p>NFT: {nft.m02_dist_id}</p>
+                        <p>NFT: {nft.m02_dist_id}</p>
                       )}
                       <p className="text-sm text-gray-300">Price </p>
                       <p className="text-lg font-bold mb-4 text-white">
@@ -1030,11 +1021,15 @@ const Dashboard = () => {
       {isPayoutModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
           <div className="bg-gray-900 text-white rounded-xl p-6 w-[90%] max-w-md shadow-xl">
-            <h2 className="text-xl font-semibold mb-4 text-center">Enter Payout Amount</h2>
+            <h2 className="text-xl font-semibold mb-4 text-center">
+              Enter Payout Amount
+            </h2>
             <div className="flex flex-col mb-5">
               <div className="flex justify-between items-center">
                 <div className="flex flex-col">
-                  <h3 className="text-white text-sm font-semibold">NFT Wallet Balance:</h3>
+                  <h3 className="text-white text-sm font-semibold">
+                    NFT Wallet Balance:
+                  </h3>
                   <p className="text-green-400 font-bold text-lg mt-2 text-center">
                     {user_profile?.tr03_nft_wallet} USDT
                   </p>
@@ -1048,7 +1043,6 @@ const Dashboard = () => {
                   All
                 </button>
               </div>
-
             </div>
 
             <input
@@ -1076,7 +1070,6 @@ const Dashboard = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };

@@ -14,6 +14,7 @@ import copy from "copy-to-clipboard";
 import { CopyAll, Refresh } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { Button } from "@mui/material";
 
 const tokenABI = [
   "function approve(address spender, uint256 amount) external returns (bool)",
@@ -119,7 +120,7 @@ const Dashboard = () => {
       const tokenContract = new ethers.Contract(
         "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3", // opBNB USDT
         tokenABI,
-        provider
+        provider,
       );
       const tokenBalance = await tokenContract.balanceOf(userAccount);
       setno_of_Tokne(ethers.utils.formatUnits(tokenBalance, 18));
@@ -507,7 +508,7 @@ const Dashboard = () => {
         endpoint?.activation_request_nft,
         {
           payload: enCryptData(reqbody),
-        }
+        },
         // base64String
       );
       // toast(res?.data?.message);
@@ -535,7 +536,7 @@ const Dashboard = () => {
         endpoint?.dummy_activation_request_nft,
         {
           payload: enCryptData(reqbody),
-        }
+        },
         // base64String
       );
       return res?.data || {};
@@ -553,7 +554,7 @@ const Dashboard = () => {
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
       retry: true,
-    }
+    },
   );
   const user_profile = profile?.data?.result?.[0] || {};
 
@@ -582,7 +583,7 @@ const Dashboard = () => {
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
       retry: false,
-    }
+    },
   );
   const user_count_dashborad = count_dashborad?.data?.result?.[0] || [];
 
@@ -639,7 +640,7 @@ const Dashboard = () => {
         15, // 15 = 3:00 PM
         0,
         0,
-        0
+        0,
       );
 
       // End time = next day's 3:00 PM
@@ -773,7 +774,7 @@ const Dashboard = () => {
                       functionTOCopy(
                         frontend +
                           "/register?referral_id=" +
-                          user_profile?.lgn_cust_id
+                          user_profile?.lgn_cust_id,
                       )
                     }
                   >
@@ -819,7 +820,7 @@ const Dashboard = () => {
                   value={
                     Number(
                       Number(user_profile?.total_leverage || 0) -
-                        Number(user_profile?.used_leverage || 0)
+                        Number(user_profile?.used_leverage || 0),
                     ) || "0"
                   }
                 />
@@ -844,13 +845,20 @@ const Dashboard = () => {
                   >
                     Deposit
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsPayoutModalOpen(true)}
-                    className="bg-rose-500 hover:bg-rose-600 text-white font-semibold h-fit p-2 rounded transition w-fit"
+                  <Button
+                    variant="contained"
+                    disabled
+                    className="!text-white !rounded"
                   >
                     Payout
-                  </button>
+                  </Button>
+                  {/* <button
+                    type="button"
+                    // onClick={() => setIsPayoutModalOpen(true)}
+                    className="bg-rose-300  text-white font-semibold h-fit p-2 rounded transition w-fit"
+                  >
+                    Payout
+                  </button> */}
                 </div>
               </div>
               <p className="break-words text-xs">{loginwalletAddress}</p>

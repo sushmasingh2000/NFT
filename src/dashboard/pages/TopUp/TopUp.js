@@ -6,22 +6,24 @@ import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import Loader from "../../../Shared/Loader";
 import { apiConnectorGet, apiConnectorPost } from "../../../utils/APIConnector";
-import { endpoint, reciepientaddress } from "../../../utils/APIRoutes";
+import { endpoint } from "../../../utils/APIRoutes";
 import { enCryptData } from "../../../utils/Secret";
 import { useQuery } from "react-query";
 import { AccountBalance } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
-const tokenABI = [
+const BSC_CHAIN_ID_HEX = "0x38";
+const USDT_BSC_ADDRESS = "0x55d398326f99059fF775485246999027B3197955";
+const NFTWORLD_CONTRACT = "0x5544e96235F995A1163E5BB0282AefDAe92FF60A";
+
+const erc20Abi = [
   "function approve(address spender, uint256 amount) external returns (bool)",
   "function allowance(address owner, address spender) external view returns (uint256)",
-  "function transferFrom(address sender, address recipient, uint256 amount) external returns (bool)",
   "function balanceOf(address account) external view returns (uint256)",
-  "function deposit(uint256 usdtAmount, uint256 fstAmount) external",
-  "function burnToken(address token, address user, uint256 amount) external",
-  "function checkAllowance(address token, address user) external view returns (uint256)",
-  "event Deposited(address indexed user, uint256 usdtAmount, uint256 fstAmount)",
-  "event TokenBurned(address indexed user, uint256 amount)",
+];
+
+const nftWorldAbi = [
+  "function distributePayments(address[] recipients, uint256[] amounts) external",
 ];
 
 function TopupWithContWithoutPull() {
@@ -30,14 +32,17 @@ function TopupWithContWithoutPull() {
   const [transactionHash, setTransactionHash] = useState("");
   const [receiptStatus, setReceiptStatus] = useState("");
   const [bnb, setBnb] = useState("");
-  const [selectedPackageAmount, setSelectedPackageAmount] = useState(0);
+  const [selectedPackageAmount, setSelectedPackageAmount] = useState(10);
 
   const [loding, setLoding] = useState(false);
   const fk = useFormik({
     initialValues: {
-      inr_value: "",
+      inr_value: "10",
+      pkg_id: "1",
     },
+    enableReinitialize: true,
   });
+
   async function requestAccount() {
     if (!window.ethereum) {
       Swal.fire({
@@ -50,61 +55,52 @@ function TopupWithContWithoutPull() {
     }
 
     setLoding(true);
-    const chainIdHex = "0xCC"; // 204 opBNB
+    const bscParams = {
+      chainId: BSC_CHAIN_ID_HEX,
+      chainName: "BNB Smart Chain Mainnet",
+      rpcUrls: ["https://bsc-dataseed.binance.org"],
+      nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+      blockExplorerUrls: ["https://bscscan.com"],
+    };
 
     try {
-      // 🧠 1️⃣ Check current network
       const currentChain = await window.ethereum.request({
         method: "eth_chainId",
       });
 
-      // 🧱 2️⃣ If not opBNB, switch or add
-      if (currentChain !== chainIdHex) {
+      if (currentChain !== BSC_CHAIN_ID_HEX) {
         try {
           await window.ethereum.request({
             method: "wallet_switchEthereumChain",
-            params: [{ chainId: chainIdHex }],
+            params: [{ chainId: BSC_CHAIN_ID_HEX }],
           });
         } catch (switchErr) {
           if (switchErr.code === 4902) {
             await window.ethereum.request({
               method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: chainIdHex,
-                  chainName: "opBNB Mainnet",
-                  rpcUrls: ["https://opbnb-mainnet-rpc.bnbchain.org"],
-                  nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                  blockExplorerUrls: ["https://mainnet.opbnbscan.com"],
-                },
-              ],
+              params: [bscParams],
             });
           } else throw switchErr;
         }
       }
 
-      // ⏳ short delay — allow wallet to switch fully
       await new Promise((r) => setTimeout(r, 800));
 
-      // ✅ 3️⃣ Request account access
       const accounts = await window.ethereum.request({
         method: "eth_requestAccounts",
       });
       const userAccount = accounts[0];
       setWalletAddress(userAccount);
 
-      // ✅ 4️⃣ Recreate provider after switch
       const provider = new ethers.providers.Web3Provider(window.ethereum);
 
-      // ✅ 5️⃣ Fetch native BNB balance
       const bnbBalance = await provider.getBalance(userAccount);
       setBnb(ethers.utils.formatEther(bnbBalance));
 
-      // ✅ 6️⃣ Fetch USDT token balance
       const tokenContract = new ethers.Contract(
-        "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3", // opBNB USDT
-        tokenABI,
-        provider
+        USDT_BSC_ADDRESS,
+        erc20Abi,
+        provider,
       );
       const tokenBalance = await tokenContract.balanceOf(userAccount);
       setno_of_Tokne(ethers.utils.formatUnits(tokenBalance, 18));
@@ -122,106 +118,6 @@ function TopupWithContWithoutPull() {
   }
 
   const navigate = useNavigate();
-  // async function sendTokenTransaction() {
-  //   if (!window.ethereum) return toast("MetaMask not detected");
-  //   if (!walletAddress) return toast("Please connect your wallet.");
-
-  //   const usdAmount = Number(selectedPackageAmount || 0);
-  //   // alert(usdAmount);
-  //   if (usdAmount <= 0) {
-  //     Swal.fire({
-  //       title: "Error!",
-  //       text: "Please select a valid package.",
-  //       icon: "error",
-  //       confirmButtonColor: "#75edf2",
-  //     });
-  //     return;
-  //   }
-
-  //   try {
-  //     setLoding(true);
-
-  //     await window.ethereum.request({
-  //       method: "wallet_switchEthereumChain",
-  //       params: [{ chainId: "0xCC" }],
-  //     });
-
-  //     const provider = new ethers.providers.Web3Provider(window.ethereum);
-  //     const signer = provider.getSigner();
-  //     const userAddress = await signer.getAddress();
-
-  //     const dummyData = await PayinZpDummy();
-  //     if (!dummyData?.success || !dummyData?.last_id) {
-  //       setLoding(false);
-  //       Swal.fire({
-  //         title: "Error!",
-  //         text: dummyData?.message || "Server error",
-  //         icon: "error",
-  //         confirmButtonColor: "#75edf2",
-  //       });
-  //       return;
-  //     }
-
-  //     const last_id = Number(dummyData.last_id);
-  //     const usdtAmount = ethers.utils.parseUnits(usdAmount.toString(), 18);
-
-  //     const usdtContractAddress = "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3";
-  //     const recipientAddress = reciepientaddress;
-
-  //     const usdtAbi = [
-  //       "function transfer(address to, uint256 value) public returns (bool)",
-  //       "function balanceOf(address owner) view returns (uint256)",
-  //       "function allowance(address owner, address spender) view returns (uint256)",
-  //       "function approve(address spender, uint256 value) public returns (bool)",
-  //     ];
-
-  //     const usdtContract = new ethers.Contract(
-  //       usdtContractAddress,
-  //       usdtAbi,
-  //       signer
-  //     );
-
-  //     const userBalance = await usdtContract.balanceOf(userAddress);
-  //     if (userBalance.lt(usdtAmount)) {
-  //       setLoding(false);
-  //       Swal.fire({
-  //         title: "Error!",
-  //         text: "⚠️ Insufficient USDT balance to make this payment.",
-  //         icon: "error",
-  //         confirmButtonColor: "#75edf2",
-  //       });
-  //       return;
-  //     }
-
-  //     const tx = await usdtContract.transfer(recipientAddress, usdtAmount);
-  //     const receipt = await tx.wait();
-
-  //     setTransactionHash(tx.hash);
-  //     setReceiptStatus(receipt.status === 1 ? "Success" : "Failure");
-
-  //     await PayinZp(tx.hash, receipt.status === 1 ? 2 : 3, last_id);
-
-  //     if (receipt.status === 1) {
-  //       Swal.fire({
-  //         title: "Success!",
-  //         text: "🎉 Payment successful and your account has been topped up.",
-  //         icon: "success",
-  //         confirmButtonColor: "#75edf2",
-  //       });
-  //       navigate("/dashboard");
-  //     } else {
-  //       toast("Transaction failed!");
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //     if (error?.data?.message) toast(error.data.message);
-  //     else if (error?.reason) toast(error.reason);
-  //     else toast("Transaction failed.");
-  //   } finally {
-  //     setLoding(false);
-  //   }
-  // }
-
   async function sendTokenTransaction() {
     if (!window.ethereum) return toast("MetaMask not detected");
     if (!walletAddress) return toast("Please connect your wallet.");
@@ -241,7 +137,7 @@ function TopupWithContWithoutPull() {
       Swal.fire({
         title: "Error!",
         text: `Insufficient Wallet Balance! Expected: ${Number(
-          usdAmount
+          usdAmount,
         )?.toFixed(3)}, Got: ${Number(no_of_Tokne)?.toFixed(3)}`,
         icon: "error",
         confirmButtonColor: "#75edf2",
@@ -252,16 +148,14 @@ function TopupWithContWithoutPull() {
     try {
       setLoding(true);
 
-      // ✅ Switch to opBNB chain
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
-        params: [{ chainId: "0xCC" }],
+        params: [{ chainId: BSC_CHAIN_ID_HEX }],
       });
 
       const provider = new ethers.providers.Web3Provider(window.ethereum);
       const signer = provider.getSigner();
 
-      // ✅ Get backend data
       const dummyData = await PayinZpDummy();
       if (!dummyData?.success || !dummyData?.last_id) {
         setLoding(false);
@@ -275,123 +169,101 @@ function TopupWithContWithoutPull() {
       }
 
       const last_id = Number(dummyData.last_id);
-      const contractAddress = "0x668e639bdd4b969558148c85ea53a79e18d866a8";
-      const usdtContractAddress = "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3";
 
-      const zero = ethers.constants.AddressZero;
+      const toAmountBN = (value) =>
+        ethers.utils.parseUnits(Number(value || 0).toFixed(8), 18);
 
-      // ✅ Extract wallets
-      const pkg_milestone_wallet = dummyData?.pkg_milestone_wallet || zero;
-      const pkg_saving_wallet = dummyData?.pkg_saving_wallet || zero;
-
-      // ✅ Convert all amount fields to strings (avoid float underflow)
-      const pkg_milestone_amount = Number(dummyData?.pkg_milestone_amount || 0);
-      const pkg_saving_amount = Number(dummyData?.pkg_saving_amont || 0);
-
-      // ✅ Default struct values
-      let transferParams = {
-        user_wallet: zero,
-        user_amount: ethers.utils.parseUnits("0", 18),
-        owner_wallet: zero,
-        owner_amount: ethers.utils.parseUnits("0", 18),
-        saving_wallet: pkg_saving_wallet,
-        saving_amount: ethers.utils.parseUnits("0", 18),
-        submilestone_wallet: pkg_milestone_wallet,
-        submilestone_amount: ethers.utils.parseUnits("0", 18),
-        nft_purchase_wallet: zero,
-        nft_purchase_amount: ethers.utils.parseUnits("0", 18),
-        nft_milestone_wallet: zero,
-        nft_milestone_amount: ethers.utils.parseUnits("0", 18),
-        burning_wallet: zero,
-        burning_amount: ethers.utils.parseUnits("0", 18),
-      };
-
-      // ✅ Convert to BigNumbers safely
-      const milestoneAmountBN = ethers.utils.parseUnits(
-        pkg_milestone_amount.toString(),
-        18
+      const pkgMilestoneAmount = Number(dummyData?.pkg_milestone_amount || 0);
+      const pkgSavingAmount = Number(
+        dummyData?.pkg_saving_amont || dummyData?.pkg_saving_amount || 0,
       );
-      const savingAmountBN = ethers.utils.parseUnits(
-        pkg_saving_amount.toString(),
-        18
-      );
-
-      const raw_payout = usdAmount - (pkg_milestone_amount + pkg_saving_amount);
-      const amount_gose_to_payout_wallet = Math.max(
+      const payoutAmount = Math.max(
         0,
-        Number(raw_payout.toFixed(8))
+        Number((usdAmount - (pkgMilestoneAmount + pkgSavingAmount)).toFixed(8)),
       );
 
-      // ✅ Update struct
-      transferParams.submilestone_amount = milestoneAmountBN;
-      transferParams.saving_amount = savingAmountBN;
-
-      transferParams.user_wallet = dummyData?.to_wallet || zero;
-      transferParams.user_amount = ethers.utils.parseUnits("0", 18);
-
-      transferParams.owner_wallet = dummyData?.payout_wallet_address || zero;
-      transferParams.owner_amount = ethers.utils.parseUnits(
-        amount_gose_to_payout_wallet.toString(),
-        18
-      );
-
-      transferParams.nft_milestone_wallet =
-        dummyData?.milestone_wallet_address || zero;
-      transferParams.nft_milestone_amount = ethers.utils.parseUnits("0", 18);
-
-      transferParams.burning_wallet = dummyData?.burning_wallet_address || zero;
-      transferParams.burning_amount = ethers.utils.parseUnits("0", 18);
-
-      const totalApprovalAmount = ethers.utils.parseUnits(
-        usdAmount.toString(),
-        18
-      );
-
-      // ✅ Correct ABI (named struct)
-      const usdtAbi = [
-        "function approve(address spender, uint256 value) public returns (bool)",
-        "function allowance(address owner, address spender) view returns (uint256)",
+      const recipientsMap = [
+        { address: dummyData?.pkg_saving_wallet, amount: pkgSavingAmount },
+        {
+          address: dummyData?.pkg_milestone_wallet,
+          amount: pkgMilestoneAmount,
+        },
+        { address: dummyData?.payout_wallet_address, amount: payoutAmount },
       ];
 
-      const contractAbi = [
-        "function transferToken((address user_wallet,uint256 user_amount,address owner_wallet,uint256 owner_amount,address saving_wallet,uint256 saving_amount,address submilestone_wallet,uint256 submilestone_amount,address nft_purchase_wallet,uint256 nft_purchase_amount,address nft_milestone_wallet,uint256 nft_milestone_amount,address burning_wallet,uint256 burning_amount) p) external",
-      ];
+      const recipients = [];
+      const amounts = [];
+      let totalAmount = ethers.constants.Zero;
+
+      recipientsMap.forEach((item) => {
+        const amountNum = Number(item.amount || 0);
+        if (
+          item.address &&
+          ethers.utils.isAddress(item.address) &&
+          item.address !== ethers.constants.AddressZero &&
+          amountNum > 0
+        ) {
+          const amountBN = toAmountBN(amountNum);
+          recipients.push(item.address);
+          amounts.push(amountBN);
+          totalAmount = totalAmount.add(amountBN);
+        }
+      });
+
+      if (recipients.length === 0 || totalAmount.lte(0)) {
+        Swal.fire({
+          title: "Error!",
+          text: "No valid recipients available for payment distribution.",
+          icon: "error",
+          confirmButtonColor: "#75edf2",
+        });
+        return;
+      }
 
       const usdtContract = new ethers.Contract(
-        usdtContractAddress,
-        usdtAbi,
-        signer
+        USDT_BSC_ADDRESS,
+        erc20Abi,
+        signer,
       );
-      const contract = new ethers.Contract(
-        contractAddress,
-        contractAbi,
-        signer
+      const distributorContract = new ethers.Contract(
+        NFTWORLD_CONTRACT,
+        nftWorldAbi,
+        signer,
       );
 
-      // console.log("🧾 Final transferParams:", transferParams);
+      const sender = await signer.getAddress();
+      const userBalance = await usdtContract.balanceOf(sender);
+      if (userBalance.lt(totalAmount)) {
+        Swal.fire({
+          title: "Error!",
+          text: "Insufficient USDT balance on BNB Chain.",
+          icon: "error",
+          confirmButtonColor: "#75edf2",
+        });
+        return;
+      }
 
-      // ✅ Approve
       const approveTx = await usdtContract.approve(
-        contractAddress,
-        totalApprovalAmount
+        NFTWORLD_CONTRACT,
+        totalAmount,
       );
       await approveTx.wait();
 
-      // ✅ Execute transfer
-      const tx = await contract.transferToken(transferParams);
+      const tx = await distributorContract.distributePayments(
+        recipients,
+        amounts,
+      );
       const receipt = await tx.wait();
 
       setTransactionHash(tx.hash);
       setReceiptStatus(receipt.status === 1 ? "Success" : "Failure");
 
-      // ✅ Update backend
-      await PayinZp(tx.hash, receipt.status === 1 ? 2 : 3, last_id);
+     const respose =  await PayinZp(tx.hash, receipt.status === 1 ? 2 : 3, last_id);
 
-      // ✅ Alerts
-      if (receipt.status === 1) {
+      if (respose?.data?.success) {
         Swal.fire({
           title: "Success!",
-          text: "🎉 Payment successful and your account has been topped up.",
+          text: "🎉 Payment successful and you are getting Meta Pass Now.",
           icon: "success",
           confirmButtonColor: "#75edf2",
         });
@@ -424,12 +296,11 @@ function TopupWithContWithoutPull() {
       last_id: id,
     };
     try {
-      console.log(reqbody);
       await apiConnectorPost(
         endpoint?.activation_request,
         {
           payload: enCryptData(reqbody),
-        }
+        },
         // base64String
       );
       // toast(res?.data?.message);
@@ -450,14 +321,14 @@ function TopupWithContWithoutPull() {
       currentZP: no_of_Tokne,
       gas_price: "1",
       pkg_id: fk.values.pkg_id,
-      deposit_type: "Mlm",
+      deposit_type: "NFT PASS",
     };
     try {
       const res = await apiConnectorPost(
         endpoint?.dummy_activation_request,
         {
           payload: enCryptData(reqbody),
-        }
+        },
         // base64String
       );
       return res?.data || {};
@@ -467,43 +338,71 @@ function TopupWithContWithoutPull() {
     }
   }
 
-  const { data, isLoading } = useQuery(
-    ["get_package"],
-    () => apiConnectorGet(endpoint.get_package),
+  // const { data, isLoading } = useQuery(
+  //   ["get_package"],
+  //   () => apiConnectorGet(endpoint.get_package),
+  //   {
+  //     refetchOnMount: true,
+  //     refetchOnReconnect: false,
+  //     refetchOnWindowFocus: false,
+  //   },
+  // );
+  // const fetchedData = data?.data?.result || [];
+  const fetchedData = [
     {
-      refetchOnMount: true,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false,
-    }
-  );
-  const fetchedData = data?.data?.result || [];
+      m03_pkg_id: 1,
+      m03_pkg_amount: 10,
+      m03_pkg_roi: 0,
+      m03_pkg_validity: 0,
+    },
+  ];
 
   return (
     <>
       <Loader isLoading={loding} />
 
-      <div className="  flex items-center justify-center p-4 ">
-        <Box className="w-full max-w-md  p-5 rounded-xl shadow-lg bg-gray-900 ">
+      <div
+        className="flex items-center justify-center p-4 sm:p-6 min-h-screen"
+        style={{
+          background:
+            "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)",
+        }}
+      >
+        <Box
+          className="w-full max-w-md p-5 rounded-2xl"
+          style={{
+            background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+            border: "1px solid rgba(212,175,55,0.35)",
+            boxShadow: "0 0 30px rgba(212,175,55,0.08)",
+          }}
+        >
           {/* Wallet Icon */}
           <div className="flex justify-center mb-4">
             <AccountBalance
-              className="text-gold-color"
+              className="text-yellow-500"
               style={{ fontSize: 60 }}
             />
           </div>
 
           {/* Connect Wallet Button */}
           <button
-            className="w-full bg-gold-color text-black font-semibold py-2 rounded mb-4 hover:bg-white transition"
+            className="w-full text-black font-semibold py-2 rounded-full mb-4 transition hover:brightness-110"
+            style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)" }}
             onClick={requestAccount}
           >
             Connect With DApp
           </button>
 
           {/* Wallet Info */}
-          <div className=" p-4 rounded-lg text-sm text-white mb-4">
+          <div
+            className="p-4 rounded-xl text-sm text-white mb-4"
+            style={{
+              background: "rgba(212,175,55,0.06)",
+              border: "1px solid rgba(212,175,55,0.25)",
+            }}
+          >
             <div className="mb-2">
-              <p className="font-semibold text-gold-color text-center pb-1">
+              <p className="font-semibold text-yellow-500 text-center pb-1 tracking-wide">
                 Associated Wallet
               </p>
 
@@ -513,20 +412,26 @@ function TopupWithContWithoutPull() {
               </p>
             </div>
 
-            <p className="font-semibold text-gold-color mt-2 mb-1">
+            <p className="font-semibold text-yellow-500 mt-2 mb-1">
               Wallet Balance:
             </p>
             <div className="flex justify-between mb-1">
-              <span className="text-gold-color font-medium">BNB:</span>
+              <span className="text-yellow-500 font-medium">BNB:</span>
               <span>{bnb}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gold-color font-medium">USDT (opBNB):</span>
+              <span className="text-yellow-500 font-medium">USDT (BSC):</span>
               <span>{Number(no_of_Tokne || 0)?.toFixed(4)}</span>
             </div>
           </div>
           <div className="relative w-full mb-2">
-            <div className="grid grid-cols-3 gap-2 justify-center bg-gray-800 p-2 rounded-md">
+            <div
+              className="grid grid-cols-1 gap-2 justify-center p-2 rounded-xl"
+              style={{
+                background: "rgba(212,175,55,0.07)",
+                border: "1px solid rgba(212,175,55,0.2)",
+              }}
+            >
               {fetchedData.map((pkg) => {
                 const isSelected =
                   String(fk.values.pkg_id) === String(pkg.m03_pkg_id);
@@ -541,9 +446,20 @@ function TopupWithContWithoutPull() {
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200
             ${
               isSelected
-                ? "bg-yellow-400 text-black shadow-md scale-105"
-                : "bg-gray-700 text-white hover:bg-yellow-300 hover:text-black"
+                ? "text-black shadow-md scale-105"
+                : "bg-gray-800 text-white hover:text-black"
             }`}
+                    style={
+                      isSelected
+                        ? {
+                            background:
+                              "linear-gradient(135deg, #B8860B, #FFD700)",
+                          }
+                        : {
+                            border: "1px solid rgba(212,175,55,0.35)",
+                            color: "#FFF0A0",
+                          }
+                    }
                   >
                     ${parseFloat(pkg.m03_pkg_amount)}
                   </button>
@@ -566,7 +482,8 @@ function TopupWithContWithoutPull() {
 
           {/* Confirm Button */}
           <button
-            className="w-full bg-gold-color text-black font-semibold py-2 rounded-full hover:bg-white transition"
+            className="w-full text-black font-semibold py-2 rounded-full transition hover:brightness-110"
+            style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)" }}
             onClick={sendTokenTransaction}
           >
             Pay Now
@@ -574,9 +491,15 @@ function TopupWithContWithoutPull() {
 
           {/* Transaction Info */}
           {transactionHash && (
-            <div className="bg-gray-700 p-4 mt-4 rounded-lg text-xs text-white ">
+            <div
+              className="p-4 mt-4 rounded-xl text-xs text-white"
+              style={{
+                background: "rgba(212,175,55,0.08)",
+                border: "1px solid rgba(212,175,55,0.25)",
+              }}
+            >
               <div className="mb-2">
-                <p className="font-semibold text-gold-color">
+                <p className="font-semibold text-yellow-500">
                   Transaction Hash:
                 </p>
                 <p className="break-words">{transactionHash}</p>
@@ -586,7 +509,7 @@ function TopupWithContWithoutPull() {
               <p className="font-semibold">{gasprice}</p>
             </div> */}
               <div className="flex justify-between">
-                <p className="text-gold-color">Transaction Status:</p>
+                <p className="text-yellow-500">Transaction Status:</p>
                 <p className="font-semibold">{receiptStatus}</p>
               </div>
             </div>

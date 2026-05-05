@@ -52,53 +52,76 @@ const Salryfn = () => {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center p-2">
-      <div className=" p-3">
-        <h2 className="text-xl font-extrabold mb-4 text-black">
+    <div
+      className="min-h-screen flex flex-col items-center justify-start p-4 sm:p-6"
+      style={{ background: "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)" }}
+    >
+      <div
+        className="h-0.5 w-full mb-6 rounded-full"
+        style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+      />
+
+      <div className="w-full max-w-lg">
+        <h2
+          className="text-xl font-extrabold tracking-wide mb-6 text-center"
+          style={{
+            background: "linear-gradient(90deg, #FFD700, #FFF0A0, #D4AF37)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
           MileStone Reward
         </h2>
-      </div>
-      <div className="bg-custom-bg p-4 rounded-lg shadow-md text-white space-y-3 w-full max-w-lg">
-        <h3 className="text-lg font-bold text-yellow-400">
-          🎉 Milestone Achieved
-        </h3>
-        <div className="flex justify-between items-center gap-10 ">
-          <div className="flex flex-col justify-start  gap-2">
-            <p>
-              <strong>Achieve Date:</strong>{" "}
-            </p>
-            <p>
-              <strong>Release Date:</strong>{" "}
-            </p>
-            <p>
-              <strong>Amount:</strong>
-            </p>
-            <p>
-              <strong>Rank:</strong>
-            </p>
-          </div>
-          <div className="flex flex-col justify-start  gap-2">
-            <p>
-              {user_profile?.tr03_rank_date
-                ? moment(user_profile.tr03_rank_date)?.format("DD-MM-YYYY")
-                : "--"}
-            </p>
-            <p>
-              {" "}
-              {user_profile?.tr03_rank_date
-                ? displayDate.format("DD-MM-YYYY")
-                : "--"}
-            </p>
-            <p> ${Number(user_profile.m06_income || 0)?.toFixed(2)}</p>
-            <p>{user_profile.m06_name || "--"}</p>
-          </div>
-        </div>
 
-        {user_profile?.tr03_rank_date && (
-          <div className="text-rose-500 font-mono text-lg">
-            ⏰ {timeLeft.hrs}H:{timeLeft.mins}M:{timeLeft.secs}S
+        <div
+          className="relative rounded-2xl p-6 overflow-hidden"
+          style={{
+            background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+            border: "1px solid rgba(212,175,55,0.35)",
+            boxShadow: "0 0 30px rgba(212,175,55,0.1)",
+          }}
+        >
+          <div
+            className="absolute top-0 right-0 w-32 h-32 rounded-bl-full opacity-10 pointer-events-none"
+            style={{ background: "radial-gradient(circle, #FFD700, transparent)" }}
+          />
+
+          <h3 className="text-lg font-bold mb-5" style={{ color: "#FFD700" }}>
+            🎉 Milestone Achieved
+          </h3>
+
+          <div className="flex justify-between items-start gap-8">
+            <div className="flex flex-col gap-3" style={{ color: "rgba(212,175,55,0.6)" }}>
+              <p className="font-semibold">Achieve Date:</p>
+              <p className="font-semibold">Release Date:</p>
+              <p className="font-semibold">Amount:</p>
+              <p className="font-semibold">Rank:</p>
+            </div>
+            <div className="flex flex-col gap-3 text-right" style={{ color: "#FFF0A0" }}>
+              <p>
+                {user_profile?.tr03_rank_date
+                  ? moment(user_profile.tr03_rank_date)?.format("DD-MM-YYYY")
+                  : "--"}
+              </p>
+              <p>
+                {user_profile?.tr03_rank_date
+                  ? displayDate.format("DD-MM-YYYY")
+                  : "--"}
+              </p>
+              <p>${Number(user_profile.m06_income || 0)?.toFixed(2)}</p>
+              <p>{user_profile.m06_name || "--"}</p>
+            </div>
           </div>
-        )}
+
+          {user_profile?.tr03_rank_date && (
+            <div
+              className="mt-5 font-mono text-lg font-bold"
+              style={{ color: "#FF6B6B" }}
+            >
+              ⏰ {timeLeft.hrs}H:{timeLeft.mins}M:{timeLeft.secs}S
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

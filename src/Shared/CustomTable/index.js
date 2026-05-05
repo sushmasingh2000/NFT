@@ -8,18 +8,26 @@ const CustomTable = ({
   isLoading,
 }) => {
   return (
-    <div className="rounded-xl overflow-hidden border border-green-400 border-opacity-50">
+    <div
+      className="rounded-xl overflow-hidden"
+      style={{ border: "1px solid rgba(212,175,55,0.3)" }}
+    >
       {/* Scrollable wrapper */}
       <div className="w-full overflow-x-auto">
-        <table className="min-w-full table-auto divide-y divide-gray-700 text-sm !rounded-full">
-          <thead className="bg-gray-700">
-            <tr>
+        <table className="min-w-full table-auto text-sm">
+          <thead>
+            <tr style={{ background: "linear-gradient(90deg, #1a1200, #261a00, #1a1200)" }}>
               {Array.isArray(tablehead) &&
                 tablehead.map((column, index) => (
                   <th
                     key={index}
                     scope="col"
-                    className="border border-green-400 px-4 py-2 border-opacity-50 text-left text-xs font-semibold text-gray-300 uppercase whitespace-nowrap"
+                    className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest whitespace-nowrap"
+                    style={{
+                      color: "#D4AF37",
+                      borderBottom: "1px solid rgba(212,175,55,0.35)",
+                      borderRight: index < tablehead.length - 1 ? "1px solid rgba(212,175,55,0.12)" : "none",
+                    }}
                   >
                     {column}
                   </th>
@@ -27,17 +35,27 @@ const CustomTable = ({
             </tr>
           </thead>
 
-          <tbody className="bg-gray-800 divide-y divide-gray-700">
+          <tbody>
             {isLoading ? (
               Array.from({ length: 10 }).map((_, rowIndex) => (
-                <tr key={rowIndex}>
+                <tr
+                  key={rowIndex}
+                  style={{
+                    background: rowIndex % 2 === 0 ? "rgba(212,175,55,0.03)" : "transparent",
+                    borderBottom: "1px solid rgba(212,175,55,0.1)",
+                  }}
+                >
                   {Array.isArray(tablehead) &&
                     tablehead.map((_, cellIndex) => (
                       <td
                         key={cellIndex}
-                        className="border border-green-400 border-opacity-50 px-4 py-3 whitespace-nowrap text-gray-200"
+                        className="px-4 py-3 whitespace-nowrap"
                       >
-                        <Skeleton animation="wave" height={20} />
+                        <Skeleton
+                          animation="wave"
+                          height={18}
+                          sx={{ bgcolor: "rgba(212,175,55,0.1)", borderRadius: 1 }}
+                        />
                       </td>
                     ))}
                 </tr>
@@ -46,14 +64,14 @@ const CustomTable = ({
               <tr>
                 <td
                   colSpan={tablehead?.length || 1}
-                  className="text-center text-white px-4 py-6"
+                  className="text-center px-4 py-10 text-sm font-medium"
+                  style={{ color: "rgba(212,175,55,0.5)" }}
                 >
                   No data found
                 </td>
               </tr>
             ) : (
               tablerow.map((row, rowIndex) => {
-                // ✅ Detect if this row should be red
                 const isMemberRow = row.some(
                   (cell) => cell?.props?.className?.includes("text-red-400")
                 );
@@ -61,16 +79,27 @@ const CustomTable = ({
                 return (
                   <tr
                     key={rowIndex}
-                    className={`hover:bg-gray-600/30 hover:text-white transition-colors ${isMemberRow ? "text-red-400 hover:text-red-400" : ""
-                      }`}
+                    style={{
+                      background: rowIndex % 2 === 0 ? "rgba(212,175,55,0.03)" : "transparent",
+                      borderBottom: "1px solid rgba(212,175,55,0.1)",
+                      color: isMemberRow ? "#f87171" : "#FFF0A0",
+                      transition: "background 0.15s",
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(212,175,55,0.09)")}
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.background =
+                        rowIndex % 2 === 0 ? "rgba(212,175,55,0.03)" : "transparent")
+                    }
                   >
                     {Array.isArray(row) &&
                       row.map((cell, cellIndex) => (
                         <td
                           key={cellIndex}
-                          className="border border-green-400 border-opacity-50 px-4 py-3 whitespace-nowrap text-sm text-gray-200"
+                          className="px-4 py-3 whitespace-nowrap text-sm"
+                          style={{
+                            borderRight: cellIndex < row.length - 1 ? "1px solid rgba(212,175,55,0.08)" : "none",
+                          }}
                         >
-                          {/* remove 'block' here so it stays inline */}
                           {React.cloneElement(cell, {
                             className: cell.props.className?.replace("block", "inline-block"),
                           })}
@@ -81,7 +110,6 @@ const CustomTable = ({
               })
             )}
           </tbody>
-
         </table>
       </div>
     </div>

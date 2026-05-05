@@ -62,10 +62,39 @@ const NFTTRAD = () => {
     ];
   });
   return (
-    <div className="p-2">
-      <div className="bg-gray-800 rounded-lg shadow-lg p-3 text-white border border-gray-700 mb-6">
-        <h2 className="text-xl font-semibold mb-4 text-gray-200">NFT TRADING Income</h2>
-        <div className="flex flex-col sm:flex-wrap md:flex-row items-center gap-3 sm:gap-4 w-full text-sm sm:text-base">
+    <div
+      className="min-h-screen p-4 sm:p-6"
+      style={{ background: "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)" }}
+    >
+      <div
+        className="h-0.5 w-full mb-6 rounded-full"
+        style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+      />
+
+      <div
+        className="relative rounded-2xl p-5 mb-6 overflow-hidden"
+        style={{
+          background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+          border: "1px solid rgba(212,175,55,0.35)",
+          boxShadow: "0 0 30px rgba(212,175,55,0.07)",
+        }}
+      >
+        <div
+          className="absolute top-0 right-0 w-28 h-28 rounded-bl-full opacity-10 pointer-events-none"
+          style={{ background: "radial-gradient(circle, #FFD700, transparent)" }}
+        />
+        <h2
+          className="text-xl font-extrabold tracking-wide mb-5"
+          style={{
+            background: "linear-gradient(90deg, #FFD700, #FFF0A0, #D4AF37)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          NFT Trading Income
+        </h2>
+
+        <div className="flex flex-col sm:flex-wrap md:flex-row items-center gap-3 w-full text-sm">
           <input
             type="text"
             name="search"
@@ -73,40 +102,43 @@ const NFTTRAD = () => {
             value={fk.values.search}
             onChange={fk.handleChange}
             placeholder="Search By User ID"
-            className="bg-gray-700 border border-gray-600 rounded-full py-2 px-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-auto text-sm"
+            className="rounded-full py-2 px-4 text-sm w-full sm:w-auto outline-none"
+            style={{
+              background: "rgba(212,175,55,0.07)",
+              border: "1px solid rgba(212,175,55,0.35)",
+              color: "#FFD700",
+            }}
           />
           <button
-            onClick={() => {
-              setPage(1);
-              client.invalidateQueries(["get_nft_trad"]);
-            }}
+            onClick={() => { setPage(1); client.invalidateQueries(["get_nft_trad"]); }}
             type="submit"
-            className="bg-gold-color text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-dark-color transition-colors w-full sm:w-auto text-sm"
+            className="px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-105 w-full sm:w-auto"
+            style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)", color: "#0a0800" }}
           >
             Search
           </button>
           <button
-            onClick={() => {
-              fk.handleReset();
-              setPage(1);
-            }}
-            className="bg-gray-color text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-black hover:text-white transition-colors w-full sm:w-auto text-sm"
+            onClick={() => { fk.handleReset(); setPage(1); }}
+            className="px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-105 w-full sm:w-auto"
+            style={{ border: "1px solid rgba(212,175,55,0.4)", color: "#D4AF37", background: "rgba(212,175,55,0.07)" }}
           >
             Clear
           </button>
         </div>
       </div>
-      <div className="bg-gray-800 rounded-lg shadow-lg p-3 text-white border border-gray-700">
-        <CustomTable
-          tablehead={tablehead}
-          tablerow={tablerow}
-          isLoading={isLoading}
-        />
-        <CustomToPagination
-          page={page}
-          setPage={setPage}
-          data={allData}
-        />
+
+      <div
+        className="rounded-2xl p-4 sm:p-5"
+        style={{
+          background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+          border: "1px solid rgba(212,175,55,0.3)",
+          boxShadow: "0 4px 24px rgba(0,0,0,0.5)",
+        }}
+      >
+        <CustomTable tablehead={tablehead} tablerow={tablerow} isLoading={isLoading} />
+        <div className="mt-4">
+          <CustomToPagination page={page} setPage={setPage} data={allData} />
+        </div>
       </div>
     </div>
   );

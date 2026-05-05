@@ -11,16 +11,18 @@ import { enCryptData } from "../../../utils/Secret";
 import { AccountBalance } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
-const tokenABI = [
+const BSC_CHAIN_ID_HEX = "0x38";
+const USDT_BSC_ADDRESS = "0x55d398326f99059fF775485246999027B3197955";
+const NFTWORLD_CONTRACT = "0x5544e96235F995A1163E5BB0282AefDAe92FF60A";
+
+const erc20Abi = [
   "function approve(address spender, uint256 amount) external returns (bool)",
   "function allowance(address owner, address spender) external view returns (uint256)",
-  "function transferFrom(address sender, address recipient, uint256 amount) external returns (bool)",
   "function balanceOf(address account) external view returns (uint256)",
-  "function deposit(uint256 usdtAmount, uint256 fstAmount) external",
-  "function burnToken(address token, address user, uint256 amount) external",
-  "function checkAllowance(address token, address user) external view returns (uint256)",
-  "event Deposited(address indexed user, uint256 usdtAmount, uint256 fstAmount)",
-  "event TokenBurned(address indexed user, uint256 amount)",
+];
+
+const nftWorldAbi = [
+  "function distributePayments(address[] recipients, uint256[] amounts) external",
 ];
 
 function NFTFund() {
@@ -48,32 +50,30 @@ function NFTFund() {
     }
 
     setLoding(true);
-    const chainIdHex = "0xCC"; 
+    const bscParams = {
+      chainId: BSC_CHAIN_ID_HEX,
+      chainName: "BNB Smart Chain Mainnet",
+      rpcUrls: ["https://bsc-dataseed.binance.org"],
+      nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+      blockExplorerUrls: ["https://bscscan.com"],
+    };
 
     try {
       const currentChain = await window.ethereum.request({
         method: "eth_chainId",
       });
 
-      if (currentChain !== chainIdHex) {
+      if (currentChain !== BSC_CHAIN_ID_HEX) {
         try {
           await window.ethereum.request({
             method: "wallet_switchEthereumChain",
-            params: [{ chainId: chainIdHex }],
+            params: [{ chainId: BSC_CHAIN_ID_HEX }],
           });
         } catch (switchErr) {
           if (switchErr.code === 4902) {
             await window.ethereum.request({
               method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: chainIdHex,
-                  chainName: "opBNB Mainnet",
-                  rpcUrls: ["https://opbnb-mainnet-rpc.bnbchain.org"],
-                  nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
-                  blockExplorerUrls: ["https://mainnet.opbnbscan.com"],
-                },
-              ],
+              params: [bscParams],
             });
           } else throw switchErr;
         }
@@ -89,8 +89,8 @@ function NFTFund() {
       const bnbBalance = await provider.getBalance(userAccount);
       setBnb(ethers.utils.formatEther(bnbBalance));
       const tokenContract = new ethers.Contract(
-        "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3", 
-        tokenABI,
+        USDT_BSC_ADDRESS,
+        erc20Abi,
         provider
       );
       const tokenBalance = await tokenContract.balanceOf(userAccount);
@@ -133,7 +133,7 @@ function NFTFund() {
       setLoding(true);
       await window.ethereum.request({
         method: "wallet_switchEthereumChain",
-        params: [{ chainId: "0xCC" }],
+        params: [{ chainId: BSC_CHAIN_ID_HEX }],
       });
       const provider = new ethers.providers.Web3Provider(window.ethereum);
       const signer = provider.getSigner();
@@ -149,96 +149,76 @@ function NFTFund() {
         return;
       }
       const last_id = Number(dummyData.last_id);
-      const contractAddress = "0x668e639bdd4b969558148c85ea53a79e18d866a8";
-      const usdtContractAddress = "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3";
 
-      const zero = ethers.constants.AddressZero;
-      const pkg_milestone_wallet = dummyData?.pkg_milestone_wallet || zero;
-      const pkg_saving_wallet = dummyData?.pkg_saving_wallet || zero;
-      const pkg_milestone_amount = Number(dummyData?.pkg_milestone_amount || 0);
-      const pkg_saving_amount = Number(dummyData?.pkg_saving_amont || 0);
+      const toAmountBN = (value) =>
+        ethers.utils.parseUnits(Number(value || 0).toFixed(8), 18);
 
-      let transferParams = {
-        user_wallet: zero,
-        user_amount: ethers.utils.parseUnits("0", 18),
-        owner_wallet: zero,
-        owner_amount: ethers.utils.parseUnits("0", 18),
-        saving_wallet: pkg_saving_wallet,
-        saving_amount: ethers.utils.parseUnits("0", 18),
-        submilestone_wallet: pkg_milestone_wallet,
-        submilestone_amount: ethers.utils.parseUnits("0", 18),
-        nft_purchase_wallet: zero,
-        nft_purchase_amount: ethers.utils.parseUnits("0", 18),
-        nft_milestone_wallet: zero,
-        nft_milestone_amount: ethers.utils.parseUnits("0", 18),
-        burning_wallet: zero,
-        burning_amount: ethers.utils.parseUnits("0", 18),
-      };
-
-      const milestoneAmountBN = ethers.utils.parseUnits(
-        pkg_milestone_amount.toString(),
-        18
+      const pkgMilestoneAmount = Number(dummyData?.pkg_milestone_amount || 0);
+      const pkgSavingAmount = Number(
+        dummyData?.pkg_saving_amont || dummyData?.pkg_saving_amount || 0
       );
-      const savingAmountBN = ethers.utils.parseUnits(
-        pkg_saving_amount.toString(),
-        18
-      );
-
-      const raw_payout = usdAmount - (pkg_milestone_amount + pkg_saving_amount);
-      const amount_gose_to_payout_wallet = Math.max(
+      const payoutAmount = Math.max(
         0,
-        Number(raw_payout.toFixed(8))
+        Number((usdAmount - (pkgMilestoneAmount + pkgSavingAmount)).toFixed(8))
       );
 
-      transferParams.submilestone_amount = milestoneAmountBN;
-      transferParams.saving_amount = savingAmountBN;
-
-      transferParams.user_wallet = dummyData?.to_wallet || zero;
-      transferParams.user_amount = ethers.utils.parseUnits("0", 18);
-
-      transferParams.owner_wallet = dummyData?.payout_wallet_address || zero;
-      transferParams.owner_amount = ethers.utils.parseUnits(
-        amount_gose_to_payout_wallet.toString(),
-        18
-      );
-
-      transferParams.nft_milestone_wallet =
-        dummyData?.milestone_wallet_address || zero;
-      transferParams.nft_milestone_amount = ethers.utils.parseUnits("0", 18);
-
-      transferParams.burning_wallet = dummyData?.burning_wallet_address || zero;
-      transferParams.burning_amount = ethers.utils.parseUnits("0", 18);
-
-      const totalApprovalAmount = ethers.utils.parseUnits(
-        usdAmount.toString(),
-        18
-      );
-
-      const usdtAbi = [
-        "function approve(address spender, uint256 value) public returns (bool)",
-        "function allowance(address owner, address spender) view returns (uint256)",
+      const recipientsMap = [
+        { address: dummyData?.pkg_saving_wallet, amount: pkgSavingAmount },
+        { address: dummyData?.pkg_milestone_wallet, amount: pkgMilestoneAmount },
+        { address: dummyData?.payout_wallet_address, amount: payoutAmount },
       ];
 
-      const contractAbi = [
-        "function transferToken((address user_wallet,uint256 user_amount,address owner_wallet,uint256 owner_amount,address saving_wallet,uint256 saving_amount,address submilestone_wallet,uint256 submilestone_amount,address nft_purchase_wallet,uint256 nft_purchase_amount,address nft_milestone_wallet,uint256 nft_milestone_amount,address burning_wallet,uint256 burning_amount) p) external",
-      ];
+      const recipients = [];
+      const amounts = [];
+      let totalAmount = ethers.constants.Zero;
 
-      const usdtContract = new ethers.Contract(
-        usdtContractAddress,
-        usdtAbi,
+      recipientsMap.forEach((item) => {
+        const amountNum = Number(item.amount || 0);
+        if (
+          item.address &&
+          ethers.utils.isAddress(item.address) &&
+          item.address !== ethers.constants.AddressZero &&
+          amountNum > 0
+        ) {
+          const amountBN = toAmountBN(amountNum);
+          recipients.push(item.address);
+          amounts.push(amountBN);
+          totalAmount = totalAmount.add(amountBN);
+        }
+      });
+
+      if (recipients.length === 0 || totalAmount.lte(0)) {
+        Swal.fire({
+          title: "Error!",
+          text: "No valid recipients available for payment distribution.",
+          icon: "error",
+          confirmButtonColor: "#75edf2",
+        });
+        return;
+      }
+
+      const usdtContract = new ethers.Contract(USDT_BSC_ADDRESS, erc20Abi, signer);
+      const distributorContract = new ethers.Contract(
+        NFTWORLD_CONTRACT,
+        nftWorldAbi,
         signer
       );
-      const contract = new ethers.Contract(
-        contractAddress,
-        contractAbi,
-        signer
-      );
-      const approveTx = await usdtContract.approve(
-        contractAddress,
-        totalApprovalAmount
-      );
+
+      const sender = await signer.getAddress();
+      const userBalance = await usdtContract.balanceOf(sender);
+      if (userBalance.lt(totalAmount)) {
+        Swal.fire({
+          title: "Error!",
+          text: "Insufficient USDT balance on BNB Chain.",
+          icon: "error",
+          confirmButtonColor: "#75edf2",
+        });
+        return;
+      }
+
+      const approveTx = await usdtContract.approve(NFTWORLD_CONTRACT, totalAmount);
       await approveTx.wait();
-      const tx = await contract.transferToken(transferParams);
+      const tx = await distributorContract.distributePayments(recipients, amounts);
       const receipt = await tx.wait();
       setTransactionHash(tx.hash);
       setReceiptStatus(receipt.status === 1 ? "Success" : "Failure");
@@ -324,8 +304,20 @@ function NFTFund() {
     <>
       <Loader isLoading={loding} />
 
-      <div className="  flex items-center justify-center p-4 ">
-        <Box className="w-full max-w-md  p-5 rounded-xl shadow-lg bg-gray-900 ">
+      <div
+        className="flex items-center justify-center p-4 min-h-[calc(100vh-120px)]"
+        style={{
+          background: "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)",
+        }}
+      >
+        <Box
+          className="w-full max-w-md p-5 rounded-2xl"
+          style={{
+            background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+            border: "1px solid rgba(212,175,55,0.35)",
+            boxShadow: "0 0 30px rgba(212,175,55,0.08)",
+          }}
+        >
           <div className="flex justify-center mb-4">
             <AccountBalance
               className="text-gold-color"
@@ -333,70 +325,86 @@ function NFTFund() {
             />
           </div>
           <button
-            className="w-full bg-gold-color text-black font-semibold py-2 rounded mb-4 hover:bg-white transition"
+            className="w-full text-black font-semibold py-2 rounded-full mb-4 transition hover:brightness-110"
+            style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)" }}
             onClick={requestAccount}
           >
             Connect With DApp
           </button>
 
-          <div className=" p-4 rounded-lg text-sm text-white mb-1">
+          <div
+            className="p-4 rounded-xl text-sm text-white mb-4"
+            style={{
+              background: "rgba(212,175,55,0.06)",
+              border: "1px solid rgba(212,175,55,0.25)",
+            }}
+          >
             <div className="mb-2">
-              <p className="font-semibold text-gold-color text-center pb-1">
+              <p className="font-semibold text-yellow-500 text-center pb-1 tracking-wide">
                 Associated Wallet
               </p>
-
               <p className="break-all text-center">
                 {walletAddress?.substring(0, 10)}...
                 {walletAddress?.substring(walletAddress?.length - 10)}
               </p>
             </div>
-
-            <p className="font-semibold text-gold-color mt-2 mb-1">
+            <p className="font-semibold text-yellow-500 mt-2 mb-1">
               Wallet Balance:
             </p>
-            <div className="flex justify-between ">
-              <span className="text-gold-color font-medium">BNB:</span>
+            <div className="flex justify-between mb-1">
+              <span className="text-yellow-500 font-medium">BNB:</span>
               <span>{bnb}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gold-color font-medium">USDT (opBNB):</span>
+              <span className="text-yellow-500 font-medium">USDT (BSC):</span>
               <span>{Number(no_of_Tokne || 0)?.toFixed(4)}</span>
             </div>
           </div>
+
           <div className="mb-4">
-            <label className="text-white ">Enter NFT Amount</label>
+            <label
+              className="text-xs uppercase tracking-widest font-semibold"
+              style={{ color: "rgba(212,175,55,0.7)" }}
+            >
+              Enter NFT Amount
+            </label>
             <input
               placeholder="Enter NFT Amount"
               id="inr_value"
               name="inr_value"
               value={fk.values.inr_value}
               onChange={fk.handleChange}
-              className="w-full mt-2 p-2 text-sm rounded-md bg-gray-700 text-white  focus:ring focus:ring-yellow-300 outline-none"
+              className="w-full mt-2 p-2.5 text-sm rounded-xl outline-none"
+              style={{
+                background: "rgba(212,175,55,0.07)",
+                border: "1px solid rgba(212,175,55,0.35)",
+                color: "#FFD700",
+              }}
             />
           </div>
 
           <button
-            className="w-full bg-gold-color text-black font-semibold py-2 rounded-full hover:bg-white transition"
+            className="w-full text-black font-semibold py-2 rounded-full transition hover:brightness-110"
+            style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)" }}
             onClick={sendTokenTransaction}
           >
             Pay Now
           </button>
 
-          {/* Transaction Info */}
           {transactionHash && (
-            <div className="bg-gray-700 p-4 mt-4 rounded-lg text-xs text-white ">
+            <div
+              className="p-4 mt-4 rounded-xl text-xs text-white"
+              style={{
+                background: "rgba(212,175,55,0.08)",
+                border: "1px solid rgba(212,175,55,0.25)",
+              }}
+            >
               <div className="mb-2">
-                <p className="font-semibold text-gold-color">
-                  Transaction Hash:
-                </p>
+                <p className="font-semibold text-yellow-500">Transaction Hash:</p>
                 <p className="break-words">{transactionHash}</p>
               </div>
-              {/* <div className="mb-2 flex justify-between">
-              <p className="text-gold-color">Gas Price:</p>
-              <p className="font-semibold">{gasprice}</p>
-            </div> */}
               <div className="flex justify-between">
-                <p className="text-gold-color">Transaction Status:</p>
+                <p className="text-yellow-500">Transaction Status:</p>
                 <p className="font-semibold">{receiptStatus}</p>
               </div>
             </div>

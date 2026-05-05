@@ -104,78 +104,72 @@ const NFTPurchase = () => {
     ];
   });
   return (
-    <div className="p-2">
-      <div className="bg-gray-800 rounded-lg shadow-lg p-3 text-white border border-gray-700 mb-6">
-        <h2 className="text-xl font-semibold mb-4 text-gray-200">History  <Refresh className="!cursor-pointer" onClick={refetch}/></h2>
+    <div
+      className="min-h-screen p-4 sm:p-6"
+      style={{ background: "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)" }}
+    >
+      {/* Top gold bar */}
+      <div
+        className="h-0.5 w-full mb-6 rounded-full"
+        style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+      />
 
-        {/* <div className="flex flex-col sm:flex-wrap md:flex-row items-center gap-3 sm:gap-4 w-full text-sm sm:text-base">
-
-          <TextField
-            type="date"
-            label="Start Date"
-            name="start_date"
-            id="start_date"
-            value={fk.values.start_date}
-            onChange={fk.handleChange}
-            InputLabelProps={{
-              shrink: true,
-              style: { color: '#fff' },
+      {/* Header card */}
+      <div
+        className="relative rounded-2xl p-5 mb-6 overflow-hidden"
+        style={{
+          background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+          border: "1px solid rgba(212,175,55,0.35)",
+          boxShadow: "0 0 30px rgba(212,175,55,0.07), inset 0 1px 0 rgba(255,215,0,0.08)",
+        }}
+      >
+        <div
+          className="absolute top-0 right-0 w-28 h-28 rounded-bl-full opacity-10 pointer-events-none"
+          style={{ background: "radial-gradient(circle, #FFD700, transparent)" }}
+        />
+        <div className="flex items-center gap-3">
+          <h2
+            className="text-xl font-extrabold tracking-wide"
+            style={{
+              background: "linear-gradient(90deg, #FFD700, #FFF0A0, #D4AF37)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
             }}
-            inputProps={{
-              style: { color: '#fff' },
-            }}
-            className="bg-gray-700 border border-gray-600 rounded-md  text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-auto text-sm"
-          />
-
-          <TextField
-            label="End Date"
-            type="date"
-            name="end_date"
-            id="end_date"
-            value={fk.values.end_date}
-            onChange={fk.handleChange}
-             InputLabelProps={{
-              shrink: true,
-              style: { color: '#fff' },
-            }}
-            inputProps={{
-              style: { color: '#fff' },
-            }}
-            className="bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-auto text-sm"
-          />
-
-          <button
-            onClick={() => {
-              setPage(1);
-              client.invalidateQueries(["get_actiavtion"]);
-            }}
-            type="submit"
-            className="bg-gold-color text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-dark-color transition-colors w-full sm:w-auto text-sm"
           >
-            Search
-          </button>
+            NFT History
+          </h2>
           <button
-            onClick={() => {
-              fk.handleReset();
-              setPage(1);
+            onClick={refetch}
+            className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold transition-all hover:scale-105"
+            style={{
+              background: "linear-gradient(135deg, #B8860B, #FFD700)",
+              color: "#0a0800",
+              boxShadow: "0 2px 8px rgba(255,215,0,0.25)",
             }}
-            className="bg-gray-color text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-black hover:text-white transition-colors w-full sm:w-auto text-sm"
           >
-            Clear
+            <Refresh style={{ fontSize: 14 }} />
+            Refresh
           </button>
-        </div> */}
+        </div>
       </div>
 
-      {/* Main Table Section */}
-      <div className="bg-gray-800 rounded-lg shadow-lg p-3 text-white border border-gray-700">
+      {/* Table card */}
+      <div
+        className="rounded-2xl p-4 sm:p-5"
+        style={{
+          background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+          border: "1px solid rgba(212,175,55,0.3)",
+          boxShadow: "0 4px 24px rgba(0,0,0,0.5)",
+        }}
+      >
         <CustomTable
           tablehead={tablehead}
           tablerow={tablerow}
           isLoading={isLoading}
         />
-
-        {/* Pagination */}
-        <CustomToPagination page={page} setPage={setPage} data={allData} />
+        <div className="mt-4">
+          <CustomToPagination page={page} setPage={setPage} data={allData} />
+        </div>
       </div>
     </div>
   );

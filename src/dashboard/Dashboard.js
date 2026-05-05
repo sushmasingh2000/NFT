@@ -730,295 +730,350 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="text-white">
-      {/* <div
-    className="absolute top-0 left-0 z-0 w-full h-[369px] overflow-hidden bg-no-repeat bg-cover"
-    style={{
-      backgroundImage:
-        "url('https://bitnest.me/assets/animation-cPTDWzld_1-K9NTpCSI.gif')",
-    }}
-  ></div> */}
+    <div
+      className="text-white min-h-screen"
+      style={{ background: "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)" }}
+    >
       <Loader isLoading={loding} />
-      <div className="relative z-10 px-6 py-6 !overscroll-auto !bg-black">
-        <div className="flex justify-end items-center mb-4">
+
+      {/* Top glow bar */}
+      <div
+        className="h-1 w-full"
+        style={{ background: "linear-gradient(90deg, transparent, #D4AF37, #FFD700, #D4AF37, transparent)" }}
+      />
+
+      <div className="relative z-10 px-4 sm:px-6 py-8">
+
+        {/* Header */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1
+              className="text-3xl sm:text-4xl font-extrabold tracking-wide"
+              style={{ background: "linear-gradient(90deg, #FFD700, #FFF0A0, #D4AF37)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}
+            >
+              META NFT-WORLD
+            </h1>
+            <p className="text-xs text-yellow-700 tracking-widest uppercase mt-1">Dashboard</p>
+          </div>
           <button
             onClick={handleFullRefresh}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md font-semibold transition"
+            className="flex items-center gap-2 px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg"
+            style={{ background: "linear-gradient(135deg, #B8860B, #FFD700, #B8860B)", color: "#0a0800" }}
           >
-            <Refresh
-              className={`${loding ? "animate-spin" : ""} !text-white`}
-            />
+            <Refresh className={`${loding ? "animate-spin" : ""}`} style={{ fontSize: 18 }} />
             Refresh
           </button>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8 ">
-          {/* Left Card */}
-          <div className="w-full lg:w-1/ ">
-            <h2 className="hidden lg:block text-3xl text-gray-100 font-bold mb-4">
-              Buy NFT
-            </h2>
-            <div className="bg-custom-bg bg-opacity-60 backdrop-blur-md border border-white/10 shadow-xl rounded-xl p-6 transition duration-500 ease-in-out hover:scale-[1.01] ">
-              <div className="flex  justify-between items-center mb-4">
-                <h3 className="text-2xl font-bold">User Details</h3>
-                <div className="flex lg:flex-row flex-col gap-5 justify-end">
+        {/* Main Cards Row */}
+        <div className="flex flex-col lg:flex-row gap-6">
+
+          {/* ── Left Card: User Details ── */}
+          <div className="w-full lg:w-1/2">
+            <div
+              className="relative rounded-2xl p-6 shadow-2xl overflow-hidden transition-transform duration-300 hover:scale-[1.01]"
+              style={{
+                background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+                border: "1px solid rgba(212,175,55,0.35)",
+                boxShadow: "0 0 30px rgba(212,175,55,0.08), inset 0 1px 0 rgba(255,215,0,0.1)",
+              }}
+            >
+              {/* Decorative corner glow */}
+              <div
+                className="absolute top-0 right-0 w-32 h-32 rounded-bl-full opacity-10 pointer-events-none"
+                style={{ background: "radial-gradient(circle, #FFD700, transparent)" }}
+              />
+
+              {/* Card header */}
+              <div className="flex justify-between items-center mb-5">
+                <h3
+                  className="text-xl font-extrabold tracking-wide"
+                  style={{ color: "#FFD700" }}
+                >
+                  User Details
+                </h3>
+                <div className="flex gap-3">
                   <button
-                    className="px-4 py-1 border border-white/20 font-extrabold rounded-md text-sm hover:bg-white/10"
                     onClick={() => navigate("/topup_data")}
+                    className="px-4 py-1.5 rounded-full text-xs font-bold transition-all hover:scale-105"
+                    style={{
+                      background: "linear-gradient(135deg, #B8860B, #FFD700)",
+                      color: "#0a0800",
+                      boxShadow: "0 2px 10px rgba(255,215,0,0.3)",
+                    }}
                   >
                     Upgrade
                   </button>
                   <button
-                    className="px-4 py-1 border border-white/20 text-black font-extrabold rounded-md text-sm hover:bg-white/10"
                     onClick={() =>
                       functionTOCopy(
-                        frontend +
-                          "/register?referral_id=" +
-                          user_profile?.lgn_cust_id,
+                        frontend + "/register?referral_id=" + user_profile?.lgn_cust_id,
                       )
                     }
+                    className="flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-bold transition-all hover:scale-105"
+                    style={{
+                      border: "1px solid #D4AF37",
+                      color: "#FFD700",
+                      background: "rgba(212,175,55,0.08)",
+                    }}
                   >
-                    Refer <CopyAll />
+                    Refer <CopyAll style={{ fontSize: 14 }} />
                   </button>
                 </div>
               </div>
 
-              <p className="flex  flex-row items-center justify-between gap-3 text-center font-semibold mb-6 text-gray-100">
-                <span className="text-white px-4 py-2 rounded-full shadow-md text-lg">
-                  User ID:{" "}
-                  <span className="font-bold">
+              {/* User ID + Timer */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div
+                  className="flex items-center gap-2 px-4 py-2 rounded-full"
+                  style={{ background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.3)" }}
+                >
+                  <span className="text-yellow-600 text-xs uppercase tracking-widest">ID</span>
+                  <span className="font-bold text-base" style={{ color: "#FFD700" }}>
                     {user_profile?.lgn_cust_id || "N/A"}
                   </span>
-                </span>
-
-                <span className="flex items-center gap-2 text-white px-4 py-2 rounded-full shadow-md border border-green-500 animate-pulse text-base sm:text-lg">
-                  🕔
-                  <span className="font-mono text-lg sm:text-xl">
+                </div>
+                <div
+                  className="flex items-center gap-2 px-4 py-2 rounded-full animate-pulse"
+                  style={{ background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.4)" }}
+                >
+                  <span>🕔</span>
+                  <span className="font-mono font-bold text-base" style={{ color: "#FFD700" }}>
                     {timeLeft.hrs}:{timeLeft.mins}:{timeLeft.secs}
                   </span>
-                </span>
-              </p>
-
-              {/* User Profile Details */}
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm font-medium mb-4">
-                <InfoItem
-                  label="Current Package"
-                  value={user_profile?.m03_pkg_name || "N/A"}
-                />
-                <InfoItem
-                  label="Total Leverage"
-                  value={
-                    Number(user_profile?.total_leverage)?.toFixed(2) || "N/A"
-                  }
-                />
-                <InfoItem
-                  label="Used Leverage "
-                  value={user_profile?.used_leverage || "0"}
-                />
-                <InfoItem
-                  label=" Leverage Remaining "
-                  value={
-                    Number(
-                      Number(user_profile?.total_leverage || 0) -
-                        Number(user_profile?.used_leverage || 0),
-                    ) || "0"
-                  }
-                />
-                <InfoItem
-                  label="My Direct"
-                  value={user_profile?.tr03_dir_mem || "N/A"}
-                />
-
-                <InfoItem
-                  label="My Team"
-                  value={user_profile?.tr03_team_mem || "N/A"}
-                />
-                <div className="flex gap-5  justify-start">
-                  <InfoItem
-                    label="NFT Wallet"
-                    value={user_profile?.tr03_nft_wallet || "N/A"}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => navigate("/nft_fund")}
-                    className="bg-green-700 hover:bg-green-500 text-white font-semibold h-fit p-2 rounded transition w-fit"
-                  >
-                    Deposit
-                  </button>
-                  <Button
-                    variant="contained"
-                    disabled
-                    className="!text-white !rounded"
-                  >
-                    Payout
-                  </Button>
-                  {/* <button
-                    type="button"
-                    // onClick={() => setIsPayoutModalOpen(true)}
-                    className="bg-rose-300  text-white font-semibold h-fit p-2 rounded transition w-fit"
-                  >
-                    Payout
-                  </button> */}
                 </div>
               </div>
-              <p className="break-words text-xs">{loginwalletAddress}</p>
+
+              {/* Info Grid */}
+              <div className="grid grid-cols-2 gap-x-6 gap-y-5 mb-5">
+                <InfoItem label="Current Package" value={user_profile?.m03_pkg_name || "N/A"} />
+                <InfoItem label="Total Leverage" value={Number(user_profile?.total_leverage)?.toFixed(2) || "N/A"} />
+                <InfoItem label="Used Leverage" value={user_profile?.used_leverage || "0"} />
+                <InfoItem
+                  label="Leverage Remaining"
+                  value={
+                    Number(Number(user_profile?.total_leverage || 0) - Number(user_profile?.used_leverage || 0)) || "0"
+                  }
+                />
+                <InfoItem label="My Direct" value={user_profile?.tr03_dir_mem || "N/A"} />
+                <InfoItem label="My Team" value={user_profile?.tr03_team_mem || "N/A"} />
+              </div>
+
+              {/* NFT Wallet row */}
+              <div
+                className="flex flex-wrap items-center gap-3 p-4 rounded-xl"
+                style={{ background: "rgba(212,175,55,0.07)", border: "1px solid rgba(212,175,55,0.2)" }}
+              >
+                <div className="flex-1 min-w-0">
+                  <InfoItem label="NFT Wallet" value={user_profile?.tr03_nft_wallet || "N/A"} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/nft_fund")}
+                  className="px-4 py-1.5 rounded-full text-xs font-bold transition-all hover:scale-105"
+                  style={{
+                    background: "linear-gradient(135deg, #B8860B, #FFD700)",
+                    color: "#0a0800",
+                    boxShadow: "0 2px 8px rgba(255,215,0,0.25)",
+                  }}
+                >
+                  Deposit
+                </button>
+                <Button
+                  variant="contained"
+                  disabled
+                  className="!rounded-full !text-xs !font-bold"
+                  style={{ background: "rgba(212,175,55,0.15)", color: "rgba(255,215,0,0.35)" }}
+                >
+                  Payout
+                </Button>
+              </div>
+
+              {loginwalletAddress && (
+                <p className="break-all text-[10px] mt-3" style={{ color: "rgba(212,175,55,0.4)" }}>
+                  {loginwalletAddress}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* Right Card */}
+          {/* ── Right Card: Wallet / Income ── */}
           <div className="w-full lg:w-1/2">
-            <h2 className="text-3xl font-bold mb-4 text-black">
-              Wallet Details
-            </h2>
-            <div className=" bg-custom-bg bg-opacity-60 backdrop-blur-md border border-white/10 shadow-xl rounded-xl p-6 transition duration-500 ease-in-out hover:scale-[1.01]">
-              <div className="text-center mb-6">
-                <p className="text-sm">Total Income:</p>
-                <p className="text-3xl font-extrabold text-green-400">
-                  {Number(user_count_dashborad?.total_income || 0).toFixed(4)}{" "}
-                  <span className="text-sm text-white">USDT</span>
+            <div
+              className="relative rounded-2xl p-6 shadow-2xl overflow-hidden transition-transform duration-300 hover:scale-[1.01]"
+              style={{
+                background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+                border: "1px solid rgba(212,175,55,0.35)",
+                boxShadow: "0 0 30px rgba(212,175,55,0.08), inset 0 1px 0 rgba(255,215,0,0.1)",
+              }}
+            >
+              <div
+                className="absolute bottom-0 left-0 w-40 h-40 rounded-tr-full opacity-10 pointer-events-none"
+                style={{ background: "radial-gradient(circle, #FFD700, transparent)" }}
+              />
+
+              <h3
+                className="text-xl font-extrabold tracking-wide mb-5"
+                style={{ color: "#FFD700" }}
+              >
+                Wallet Details
+              </h3>
+
+              {/* Total Income Banner */}
+              <div
+                className="rounded-xl p-4 mb-6 text-center"
+                style={{
+                  background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(184,134,11,0.1))",
+                  border: "1px solid rgba(212,175,55,0.4)",
+                }}
+              >
+                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "rgba(255,215,0,0.6)" }}>
+                  Total Income
+                </p>
+                <p className="text-4xl font-black" style={{ color: "#FFD700", textShadow: "0 0 20px rgba(255,215,0,0.4)" }}>
+                  {Number(user_count_dashborad?.total_income || 0).toFixed(4)}
+                  <span className="text-sm ml-2" style={{ color: "rgba(255,215,0,0.6)" }}>USDT</span>
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-6">
-                <IncomeItem
-                  label="Today Income"
-                  value={user_count_dashborad?.today_income || 0}
-                />
-                <IncomeItem
-                  label="SUB Direct Income"
-                  value={user_count_dashborad?.DIRECT || 0}
-                />
-                <IncomeItem
-                  label="SUB Level Income"
-                  value={user_count_dashborad?.LEVEL || 0}
-                />
-                <IncomeItem
-                  label="MILESTONE Income"
-                  value={user_count_dashborad?.MILESTONE || 0}
-                />
-                <IncomeItem
-                  label="NFT Trading Income"
-                  value={user_count_dashborad?.NFT_TRAD || 0}
-                />
-                <IncomeItem
-                  label="NFT Level Income"
-                  value={user_count_dashborad?.NFT_LEVEL || 0}
-                />
-                <IncomeItem
-                  label=" Delay Compensation"
-                  value={user_count_dashborad?.NFT_DELAY_COM_ROI || 0}
-                />
+              {/* Income Grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <IncomeItem label="Today Income" value={user_count_dashborad?.today_income || 0} />
+                <IncomeItem label="SUB Direct Income" value={user_count_dashborad?.DIRECT || 0} />
+                <IncomeItem label="SUB Level Income" value={user_count_dashborad?.LEVEL || 0} />
+                <IncomeItem label="Milestone Income" value={user_count_dashborad?.MILESTONE || 0} />
+                <IncomeItem label="NFT Trading Income" value={user_count_dashborad?.NFT_TRAD || 0} />
+                <IncomeItem label="NFT Level Income" value={user_count_dashborad?.NFT_LEVEL || 0} />
+                <IncomeItem label="Delay Compensation" value={user_count_dashborad?.NFT_DELAY_COM_ROI || 0} />
               </div>
             </div>
           </div>
         </div>
+
+        {/* ── NFT Marketplace ── */}
         {user_nft?.result?.data?.length > 0 && (
-          <div className="mt-10">
-            <h2 className="text-3xl font-bold mb-4 text-white">
-              {" "}
-              NFT Market Place
-            </h2>
+          <div className="mt-12">
+            {/* Section header */}
+            <div className="flex items-center gap-4 mb-6">
+              <div
+                className="h-px flex-1 opacity-40"
+                style={{ background: "linear-gradient(90deg, transparent, #D4AF37)" }}
+              />
+              <h2
+                className="text-2xl sm:text-3xl font-extrabold tracking-wide px-2"
+                style={{
+                  background: "linear-gradient(90deg, #FFD700, #FFF0A0, #D4AF37)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
+              >
+                NFT Market Place
+              </h2>
+              <div
+                className="h-px flex-1 opacity-40"
+                style={{ background: "linear-gradient(90deg, #D4AF37, transparent)" }}
+              />
+            </div>
+
+            {/* Search bar */}
             {user_nft?.result?.isShow && (
-              <div className="flex lg:flex-row flex-col gap-2 py-5">
+              <div className="flex flex-col sm:flex-row gap-3 mb-6">
                 <input
                   type="text"
                   name="search"
                   id="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="NFT ID"
-                  className="bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-auto text-sm"
+                  placeholder="Search NFT ID…"
+                  className="flex-1 rounded-full py-2.5 px-5 text-sm focus:outline-none"
+                  style={{
+                    background: "rgba(212,175,55,0.08)",
+                    border: "1px solid rgba(212,175,55,0.35)",
+                    color: "#FFD700",
+                  }}
                 />
                 <button
-                  onClick={() => {
-                    setPage(1);
-                    getNFTData(search);
-                  }}
+                  onClick={() => { setPage(1); getNFTData(search); }}
                   type="submit"
-                  className="bg-gold-color text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-dark-color transition-colors w-full sm:w-auto text-sm"
+                  className="px-6 py-2.5 rounded-full text-sm font-bold transition-all hover:scale-105"
+                  style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)", color: "#0a0800" }}
                 >
                   Search
                 </button>
                 <button
-                  onClick={() => {
-                    setSearch("");
-                    setPage(1);
-                    getNFTData("");
-                  }}
-                  className="bg-gray-color text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-black hover:text-white transition-colors w-full sm:w-auto text-sm"
+                  onClick={() => { setSearch(""); setPage(1); getNFTData(""); }}
+                  className="px-6 py-2.5 rounded-full text-sm font-bold transition-all hover:scale-105"
+                  style={{ border: "1px solid rgba(212,175,55,0.4)", color: "#D4AF37", background: "rgba(212,175,55,0.07)" }}
                 >
                   Clear
                 </button>
               </div>
             )}
 
-            {/* <div className="flex flex-wrap justify-start ">
-              <div className="my-4 w-full max-w-sm mx-auto">
-                <div className="bg-gradient-to-r from-gray-800 via-gray-900 to-black border border-gray-700 rounded-2xl shadow-lg p-5 text-white flex flex-col justify-center items-center transition-transform transform hover:scale-[1.02]">
-                  <button
-                    className="text-sm text-center text-gray-300 font-semibold py-2 px-5 rounded-md transition duration-200"
-                    onClick={requestAccount}
-                  >
-                    Connect Your Wallet
-                  </button>
-                  <p className="text-xs"> {walletAddress}</p>
-                </div>
-              </div>
-
-              {walletAddress && (
-                <div className="my-4 w-full max-w-sm mx-auto">
-                  <div className="bg-gradient-to-r from-gray-800 via-gray-900 to-black border border-gray-700 rounded-2xl shadow-lg p-5 text-white flex flex-col sm:flex-row sm:justify-between items-center transition-transform transform hover:scale-[1.02]">
-                    <div className="flex flex-col items-center sm:items-start mb-3 sm:mb-0">
-                      <span className="text-sm text-gray-400">BNB Balance</span>
-                      <span className="text-lg font-bold text-yellow-400">
-                        {balances?.bnb || "0.0000"}
-                      </span>
-                    </div>
-                    <div className="h-[1px] w-full sm:w-[1px] sm:h-10 bg-gray-600 my-2 sm:my-0"></div>
-                    <div className="flex flex-col items-center sm:items-end">
-                      <span className="text-sm text-gray-400">USD Token</span>
-                      <span className="text-lg font-bold text-green-400">
-                        {balances?.usd || "0.00"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div> */}
-
+            {/* NFT Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {user_nft?.result?.data?.map((nft) => (
                 <div
                   key={nft.m02_id}
-                  className="bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e] text-white p-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                  className="group relative rounded-2xl overflow-hidden shadow-xl transition-all duration-300 hover:scale-[1.03] hover:shadow-2xl"
+                  style={{
+                    background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+                    border: "1px solid rgba(212,175,55,0.3)",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
+                  }}
                 >
-                  <div className="rounded-lg overflow-hidden mb-4 border border-green-400">
+                  {/* Image */}
+                  <div className="relative overflow-hidden">
                     <img
                       src={domain + nft.m01_image}
                       alt={nft.m01_name}
-                      className="w-full h-64 object-cover"
+                      className="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-110"
                     />
+                    {/* Gold shimmer overlay on hover */}
+                    <div
+                      className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300 pointer-events-none"
+                      style={{ background: "linear-gradient(135deg, #FFD700, transparent)" }}
+                    />
+                    {/* NFT ID badge */}
+                    {user_nft?.result?.isShow && (
+                      <div
+                        className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold"
+                        style={{ background: "rgba(0,0,0,0.7)", border: "1px solid #D4AF37", color: "#FFD700" }}
+                      >
+                        #{nft.m02_dist_id}
+                      </div>
+                    )}
                   </div>
-                  <div className="flex justify-between">
-                    <div className="flex flex-col">
-                      {user_nft?.result?.isShow && (
-                        <p>NFT: {nft.m02_dist_id}</p>
-                      )}
-                      <p className="text-sm text-gray-300">Price </p>
-                      <p className="text-lg font-bold mb-4 text-white">
-                        {Number(nft.m02_curr_price).toFixed(4)} USDT
-                      </p>{" "}
-                    </div>
 
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        handleClick(nft?.m02_id, nft?.m02_curr_price, e)
-                      }
-                      className="bg-orange-500 hover:bg-orange-600 text-white font-semibold h-fit px-2 p-1 rounded transition w-fit"
-                    >
-                      Buy
-                    </button>
+                  {/* Card body */}
+                  <div className="p-4">
+                    <div
+                      className="h-px w-full mb-4 opacity-30"
+                      style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+                    />
+                    <div className="flex items-end justify-between">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-widest mb-1" style={{ color: "rgba(212,175,55,0.6)" }}>
+                          Price
+                        </p>
+                        <p className="text-xl font-extrabold" style={{ color: "#FFD700", textShadow: "0 0 10px rgba(255,215,0,0.3)" }}>
+                          {Number(nft.m02_curr_price).toFixed(4)}
+                          <span className="text-xs ml-1" style={{ color: "rgba(255,215,0,0.55)" }}>USDT</span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => handleClick(nft?.m02_id, nft?.m02_curr_price, e)}
+                        className="px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-105 active:scale-95"
+                        style={{
+                          background: "linear-gradient(135deg, #B8860B, #FFD700, #B8860B)",
+                          color: "#0a0800",
+                          boxShadow: "0 3px 12px rgba(255,215,0,0.35)",
+                        }}
+                      >
+                        Buy
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1026,51 +1081,74 @@ const Dashboard = () => {
           </div>
         )}
       </div>
+
+      {/* ── Payout Modal ── */}
       {isPayoutModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
-          <div className="bg-gray-900 text-white rounded-xl p-6 w-[90%] max-w-md shadow-xl">
-            <h2 className="text-xl font-semibold mb-4 text-center">
+        <div className="fixed inset-0 flex items-center justify-center z-50" style={{ background: "rgba(0,0,0,0.8)", backdropFilter: "blur(6px)" }}>
+          <div
+            className="relative w-[90%] max-w-md rounded-2xl p-6 shadow-2xl"
+            style={{
+              background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+              border: "1px solid rgba(212,175,55,0.45)",
+              boxShadow: "0 0 40px rgba(212,175,55,0.15)",
+            }}
+          >
+            {/* Glow top */}
+            <div
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 rounded-full"
+              style={{ background: "linear-gradient(90deg, transparent, #FFD700, transparent)" }}
+            />
+
+            <h2 className="text-xl font-extrabold text-center mb-5" style={{ color: "#FFD700" }}>
               Enter Payout Amount
             </h2>
-            <div className="flex flex-col mb-5">
-              <div className="flex justify-between items-center">
-                <div className="flex flex-col">
-                  <h3 className="text-white text-sm font-semibold">
-                    NFT Wallet Balance:
-                  </h3>
-                  <p className="text-green-400 font-bold text-lg mt-2 text-center">
-                    {user_profile?.tr03_nft_wallet} USDT
-                  </p>
-                </div>
-                <button
-                  onClick={() =>
-                    setPayoutAmount(Number(user_profile?.tr03_nft_wallet || 0))
-                  }
-                  className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg font-semibold"
-                >
-                  All
-                </button>
+
+            <div
+              className="flex justify-between items-center p-4 rounded-xl mb-5"
+              style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.25)" }}
+            >
+              <div>
+                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: "rgba(212,175,55,0.6)" }}>
+                  NFT Wallet Balance
+                </p>
+                <p className="text-lg font-bold" style={{ color: "#FFD700" }}>
+                  {user_profile?.tr03_nft_wallet} <span className="text-xs">USDT</span>
+                </p>
               </div>
+              <button
+                onClick={() => setPayoutAmount(Number(user_profile?.tr03_nft_wallet || 0))}
+                className="px-4 py-1.5 rounded-full text-xs font-bold"
+                style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)", color: "#0a0800" }}
+              >
+                All
+              </button>
             </div>
 
             <input
               type="number"
               value={payoutAmount}
               onChange={(e) => setPayoutAmount(e.target.value)}
-              className="w-full p-3 rounded-lg text-black focus:outline-none"
+              className="w-full p-3 rounded-xl text-sm focus:outline-none mb-5"
               placeholder="Enter amount (USDT)"
+              style={{
+                background: "rgba(212,175,55,0.07)",
+                border: "1px solid rgba(212,175,55,0.4)",
+                color: "#FFD700",
+              }}
             />
 
-            <div className="flex justify-end gap-3 mt-5">
+            <div className="flex justify-end gap-3">
               <button
                 onClick={() => setIsPayoutModalOpen(false)}
-                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg text-white"
+                className="px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-105"
+                style={{ border: "1px solid rgba(212,175,55,0.35)", color: "#D4AF37", background: "rgba(212,175,55,0.07)" }}
               >
                 Cancel
               </button>
               <button
                 onClick={payoutFun}
-                className="px-4 py-2 bg-orange-500 hover:bg-orange-600 rounded-lg text-white"
+                className="px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-105"
+                style={{ background: "linear-gradient(135deg, #B8860B, #FFD700)", color: "#0a0800", boxShadow: "0 3px 12px rgba(255,215,0,0.3)" }}
               >
                 Submit
               </button>
@@ -1084,21 +1162,28 @@ const Dashboard = () => {
 
 const InfoItem = ({ label, value }) => (
   <div className="flex flex-col break-words">
-    <span className="text-[13px] text-white/80">{label}</span>
-    <span className="text-[17px] text-white break-words whitespace-normal">
+    <span className="text-[11px] uppercase tracking-widest mb-0.5" style={{ color: "rgba(212,175,55,0.55)" }}>
+      {label}
+    </span>
+    <span className="text-[15px] font-semibold break-words whitespace-normal" style={{ color: "#FFF0A0" }}>
       {value}
     </span>
   </div>
 );
 
 const IncomeItem = ({ label, value }) => (
-  <div className="flex items-start gap-3">
-    <FaChartLine className="text-green-400 mt-1" />
+  <div
+    className="flex items-start gap-3 p-3 rounded-xl"
+    style={{ background: "rgba(212,175,55,0.06)", border: "1px solid rgba(212,175,55,0.15)" }}
+  >
+    <FaChartLine className="mt-0.5 shrink-0" style={{ color: "#D4AF37", fontSize: 14 }} />
     <div>
-      <p className="text-[13px] text-white/80">{label}</p>
-      <p className="text-[17px] text-green-400 font-semibold">
+      <p className="text-[11px] uppercase tracking-widest mb-0.5" style={{ color: "rgba(212,175,55,0.55)" }}>
+        {label}
+      </p>
+      <p className="text-[15px] font-bold" style={{ color: "#FFD700" }}>
         {Number(value).toFixed(4)}{" "}
-        <span className="text-xs text-gray-300">USDT</span>
+        <span className="text-[10px]" style={{ color: "rgba(255,215,0,0.5)" }}>USDT</span>
       </p>
     </div>
   </div>

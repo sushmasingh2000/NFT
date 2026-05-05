@@ -170,62 +170,140 @@ const Login = () => {
   return (
     <>
       <Loader isLoading={loading} />
-      <div className="flex justify-center items-center min-h-screen login-section">
-        <div className="bg-custom-bg border border-black p-6 rounded-2xl shadow-lg w-full max-w-md">
-          <div className="flex justify-center  cursor-pointer  mb-5">
-            <img src={logo} alt="" className="w-[180px] filter brightness-200" />
-          </div>
+      <div className="flex justify-center items-center min-h-screen login-section relative overflow-hidden">
 
-          <div className="space-y-4">
-            {/* Wallet Address */}
-            <div>
-              <label className="block text-black mb-1">
-                Wallet Address
-                <Refresh
-                  onClick={requestAccount}
-                  className="inline cursor-pointer ml-2"
+        {/* Dark overlay */}
+        <div className="absolute inset-0" style={{ background: "#050505" }} />
+
+        {/* Golden glow blobs */}
+        <div
+          className="absolute top-[-80px] left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(255,215,0,0.12), transparent 70%)" }}
+        />
+        <div
+          className="absolute bottom-[-60px] right-[-60px] w-[300px] h-[300px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(184,134,11,0.15), transparent 70%)" }}
+        />
+        <div
+          className="absolute bottom-[-60px] left-[-60px] w-[260px] h-[260px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(255,215,0,0.08), transparent 70%)" }}
+        />
+
+        <div className="relative z-10 w-full max-w-sm px-4">
+
+          {/* Golden bordered card */}
+          <div
+            className="rounded-2xl p-[1.5px] shadow-2xl"
+            style={{ background: "linear-gradient(135deg, #FFD700, #7a5c00, #FFD700, #B8860B)" }}
+          >
+            <div className="rounded-2xl px-8 py-10" style={{ background: "#0f0f0f" }}>
+
+              {/* Logo */}
+              <div className="flex justify-center mb-6">
+                <img
+                  src={logo}
+                  alt="logo"
+                  className="w-[150px]"
+                  style={{ filter: "drop-shadow(0 0 14px rgba(255,215,0,0.6))" }}
                 />
-              </label>
+              </div>
 
-              <select
-                value={walletAddress}
-                onChange={(e) => setWalletAddress(e.target.value)}
-                className="w-full p-2 rounded-lg border border-gold-color bg-transparent 
-               text-white text-[12px] focus:outline-none focus:ring-2 
-               focus:ring-gold-color"
-              >
-                <option value="" disabled>
-                  Select Wallet Address
-                </option>
-                {walletAddressArray?.map((addr, i) => (
-                  <option key={i} value={addr} className="bg-black text-white">
-                    {addr.substring(0, 6)}...{addr.substring(addr.length - 4)}
-                  </option>
-                ))}
-              </select>
+              {/* Heading */}
+              <div className="text-center mb-8">
+                <h1
+                  className="text-2xl font-bold tracking-wide"
+                  style={{
+                    background: "linear-gradient(135deg, #FFD700, #FFF5B0, #B8860B)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                  }}
+                >
+                  Welcome Back
+                </h1>
+                <p className="text-gray-500 text-xs mt-1 tracking-widest uppercase">
+                  Connect your wallet to continue
+                </p>
+              </div>
+
+              <div className="space-y-5">
+                {/* Wallet Address */}
+                <div>
+                  <label
+                    className="block text-xs font-semibold mb-2 tracking-wider uppercase"
+                    style={{ color: "#FFD700" }}
+                  >
+                    Wallet Address
+                    <Refresh
+                      onClick={requestAccount}
+                      className="inline cursor-pointer ml-2"
+                      style={{ fontSize: "15px", color: "#FFD700" }}
+                    />
+                  </label>
+                  <div
+                    className="rounded-xl p-[1px]"
+                    style={{ background: "linear-gradient(135deg, #B8860B, #FFD700, #7a5c00)" }}
+                  >
+                    <select
+                      value={walletAddress}
+                      onChange={(e) => setWalletAddress(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl text-white text-[12px] focus:outline-none"
+                      style={{ background: "#161616" }}
+                    >
+                      <option value="" disabled style={{ background: "#161616" }}>
+                        Select Wallet Address
+                      </option>
+                      {walletAddressArray?.map((addr, i) => (
+                        <option key={i} value={addr} style={{ background: "#161616", color: "#fff" }}>
+                          {addr.substring(0, 6)}...{addr.substring(addr.length - 4)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Submit Button */}
+                <button
+                  onClick={loginFn}
+                  type="submit"
+                  className="w-full font-bold py-3 rounded-xl tracking-widest uppercase text-sm transition-all duration-300 hover:scale-[1.02] active:scale-[0.97]"
+                  style={{
+                    background: "linear-gradient(135deg, #B8860B, #FFD700, #B8860B)",
+                    color: "#0a0a0a",
+                    boxShadow: "0 4px 24px rgba(255,215,0,0.35)",
+                  }}
+                >
+                  Connect &amp; Login
+                </button>
+              </div>
+
+              {/* Divider */}
+              <div className="flex items-center gap-3 my-5">
+                <div className="h-px flex-1" style={{ background: "linear-gradient(to right, transparent, #B8860B)" }} />
+                <span className="text-[10px] tracking-widest text-gray-600 uppercase">or</span>
+                <div className="h-px flex-1" style={{ background: "linear-gradient(to left, transparent, #B8860B)" }} />
+              </div>
+
+              <p className="text-gray-600 text-xs text-center">
+                Don&apos;t have an account?{" "}
+                <span
+                  className="font-semibold cursor-pointer hover:underline transition-colors"
+                  style={{ color: "#FFD700" }}
+                  onClick={() => navigate("/register")}
+                >
+                  Sign Up
+                </span>
+              </p>
             </div>
-
-            {/* Referral ID */}
-            {/* <div>
-              <label className="block text-text-color mb-1">Referral ID</label>
-              <input
-                value={datatele.id}
-                type="text"
-                placeholder="Enter Referral ID"
-                className="w-full p-2 rounded-lg border border-gold-color bg-transparent text-white placeholder:text-text-color focus:outline-none focus:ring-2 focus:ring-gold-color"
-              />
-            </div> */}
-
-            {/* Submit Button */}
-            <button
-              onClick={loginFn}
-              type="submit"
-              className="w-full bg-black text-text-color font-medium py-2 rounded-lg hover:opacity-90 transition"
-            >
-              Submit{" "}
-            </button>
           </div>
-          <p className="text-white text-xs text-right my-2 " onClick={() => navigate('/register')}>You don't have an Account <span className="underline cursor-pointer">SignUp</span></p>
+
+          {/* Bottom label */}
+          <div className="flex items-center justify-center mt-5 gap-3">
+            <div className="h-px flex-1" style={{ background: "linear-gradient(to right, transparent, rgba(255,215,0,0.3))" }} />
+            <span className="text-[10px] tracking-[0.3em] uppercase" style={{ color: "rgba(255,215,0,0.4)" }}>
+              NFT Vault
+            </span>
+            <div className="h-px flex-1" style={{ background: "linear-gradient(to left, transparent, rgba(255,215,0,0.3))" }} />
+          </div>
         </div>
       </div>
     </>

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  FaAngleDown,
   FaAngleRight,
   FaCheck,
   FaCoins,
@@ -99,47 +98,87 @@ const Sidebar = () => {
     },
   ];
 
+  const sidebarBg = "linear-gradient(180deg, #0a0800 0%, #130e00 60%, #0a0800 100%)";
+  const goldBorder = "rgba(212,175,55,0.25)";
+  const goldActive = "linear-gradient(135deg, #B8860B, #FFD700)";
+
   return (
     <>
-      {/* Mobile Top Header */}
+      {/* ── Mobile Top Header ── */}
       <div className="block lg:hidden">
-        <div className=" bg-custom-bg text-white px-4 py-3 flex justify-between items-center shadow">
-          <button className="text-2xl" onClick={() => setShowSidebar(true)}>
+        <div
+          className="px-4 py-3 flex justify-between items-center shadow-lg"
+          style={{
+            background: "linear-gradient(90deg, #0a0800, #1a1200)",
+            borderBottom: `1px solid ${goldBorder}`,
+          }}
+        >
+          <button
+            className="text-2xl transition-transform hover:scale-110"
+            style={{ color: "#FFD700" }}
+            onClick={() => setShowSidebar(true)}
+          >
             ☰
           </button>
-          {/* <h1 className="text-xl font-semibold">Dashboard</h1> */}
-          <div className="flex items-center space-x-2 font-medium">
-            <img src={logo} alt="" className="h-10 filter brightness-200" />
+          <div className="flex items-center gap-2">
+            <img src={logo} alt="" className="h-9 filter brightness-150" />
           </div>
+          {/* top gold line */}
+          <div
+            className="absolute top-0 left-0 w-full h-0.5"
+            style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+          />
         </div>
       </div>
 
-      {/* Sidebar */}
+      {/* ── Sidebar ── */}
       <aside
-        className={`fixed lg:static top-0 left-0 z-50 h-full w-64 bg-[#0d1a2d] text-white flex flex-col transform transition-transform duration-300 ease-in-out ${
+        className={`fixed lg:static top-0 left-0 z-50 h-full w-64 flex flex-col transform transition-transform duration-300 ease-in-out ${
           showSidebar ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
+        style={{
+          background: sidebarBg,
+          borderRight: `1px solid ${goldBorder}`,
+          boxShadow: "4px 0 24px rgba(0,0,0,0.6)",
+        }}
       >
-        {/* Mobile Sidebar Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700 lg:hidden">
-          <div className="flex items-center space-x-2 text-xl font-bold">
-            <img src={logo} alt="" />
-          </div>
+        {/* Right glow edge */}
+        <div
+          className="absolute top-0 right-0 w-px h-full pointer-events-none"
+          style={{ background: "linear-gradient(180deg, transparent, #D4AF37 40%, #D4AF37 60%, transparent)" }}
+        />
+
+        {/* Mobile header inside sidebar */}
+        <div
+          className="flex items-center justify-between p-4 lg:hidden"
+          style={{ borderBottom: `1px solid ${goldBorder}` }}
+        >
+          <img src={logo} alt="" className="h-9 filter brightness-150" />
           <button
             onClick={() => setShowSidebar(false)}
-            className="text-white text-xl"
+            className="text-xl transition-transform hover:scale-110"
+            style={{ color: "#FFD700" }}
           >
             <FaTimes />
           </button>
         </div>
 
-        {/* Desktop Sidebar Header */}
-        <div className="hidden lg:flex text-xl font-bold p-4 border-b border-gray-700 items-center justify-center space-x-2">
-          <img src={logo} alt="" />
+        {/* Desktop logo */}
+        <div
+          className="hidden lg:flex flex-col items-center justify-center py-5 px-4"
+          style={{ borderBottom: `1px solid ${goldBorder}` }}
+        >
+          <img src={logo} alt="" className="h-12 filter brightness-150" />
+          <div
+            className="mt-2 text-[10px] uppercase tracking-[4px] font-bold"
+            style={{ color: "rgba(212,175,55,0.55)" }}
+          >
+            META NFT-WORLD
+          </div>
         </div>
 
         {/* Menu Items */}
-        <nav className="flex-1 p-2 space-y-1 text-sm overflow-y-auto example">
+        <nav className="flex-1 p-3 space-y-1 text-sm overflow-y-auto">
           {menuItems.map((item, i) => {
             const isMenuActive =
               activeMenu === item.title ||
@@ -147,76 +186,123 @@ const Sidebar = () => {
             const isSubOpen = activeSubMenu === item.title;
 
             return (
-              <div key={i} className="border-b border-gray-700 pb-1 mb-1">
-                {/* Main Menu */}
+              <div key={i}>
+                {/* Main Menu Row */}
                 <div
                   onClick={() => {
                     if (item.subItems) {
-                      // Only toggle submenu if it has subitems
                       handleMenuClick(item.title, true);
                     } else if (item.path) {
-                      // For simple menu items -> open in new tab
-                      // window.open(item.path, "_blank");
+                      handleMenuClick(item.title, false, item.path);
                       navigate(item.path);
                     } else if (item.onClick) {
                       item.onClick();
                     }
                   }}
-                  className={`flex items-center justify-between p-2 rounded cursor-pointer transition font-medium ${
+                  className="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-all duration-200 font-medium select-none"
+                  style={
                     isMenuActive
-                      ? "bg-gold-color text-black"
-                      : "hover:bg-gray-800 text-white"
-                  }`}
+                      ? {
+                          background: goldActive,
+                          color: "#0a0800",
+                          boxShadow: "0 2px 12px rgba(255,215,0,0.3)",
+                        }
+                      : {
+                          color: "rgba(255,240,160,0.8)",
+                        }
+                  }
+                  onMouseEnter={(e) => {
+                    if (!isMenuActive)
+                      e.currentTarget.style.background = "rgba(212,175,55,0.1)";
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isMenuActive) e.currentTarget.style.background = "";
+                  }}
                 >
-                  <div className="flex gap-2 items-center space-x-2 pl-3">
+                  <div className="flex items-center gap-3">
                     <span
-                      className={`text-lg ${
-                        isMenuActive ? "text-black" : "text-color"
-                      }`}
+                      className="text-base"
+                      style={{ color: isMenuActive ? "#0a0800" : "#D4AF37" }}
                     >
                       {item.icon}
                     </span>
                     <span>{item.title}</span>
                   </div>
                   {item.subItems && (
-                    <span>
-                      {isSubOpen ? <FaAngleDown /> : <FaAngleRight />}
+                    <span
+                      className="text-xs transition-transform duration-200"
+                      style={{
+                        transform: isSubOpen ? "rotate(90deg)" : "rotate(0deg)",
+                        color: isMenuActive ? "#0a0800" : "#D4AF37",
+                      }}
+                    >
+                      <FaAngleRight />
                     </span>
                   )}
                 </div>
 
                 {/* Submenu */}
                 {item.subItems && isSubOpen && (
-                  <div className="ml-8 mt-1 space-y-1">
-                    {item.subItems.map((sub, index) => {
-                      const isSubActive =
-                        activeMenu === `${item.title} > ${sub.title}`;
-                      return (
-                        <div
-                          key={index}
-                          onClick={() => {
-                            handleSubItemClick(item.title, sub);
-                            if (sub.path) {
-                              // window.open(sub.path, "_blank");
-                              navigate(sub.path);
+                  <div className="ml-5 mt-1 space-y-0.5 pb-1">
+                    {/* Vertical gold line */}
+                    <div className="relative">
+                      <div
+                        className="absolute left-0 top-0 bottom-0 w-px"
+                        style={{ background: "linear-gradient(180deg, #D4AF37, transparent)" }}
+                      />
+                      {item.subItems.map((sub, index) => {
+                        const isSubActive =
+                          activeMenu === `${item.title} > ${sub.title}`;
+                        return (
+                          <div
+                            key={index}
+                            onClick={() => {
+                              handleSubItemClick(item.title, sub);
+                              if (sub.path) navigate(sub.path);
+                            }}
+                            className="pl-4 pr-3 py-2 rounded-lg cursor-pointer transition-all duration-150 text-xs font-medium"
+                            style={
+                              isSubActive
+                                ? {
+                                    background: goldActive,
+                                    color: "#0a0800",
+                                    boxShadow: "0 1px 8px rgba(255,215,0,0.2)",
+                                  }
+                                : { color: "rgba(255,240,160,0.65)" }
                             }
-                          }}
-                          className={`px-3 py-1 rounded cursor-pointer transition ${
-                            isSubActive
-                              ? "bg-gold-color text-black"
-                              : "hover:bg-gray-700 text-white"
-                          }`}
-                        >
-                          {sub.title}
-                        </div>
-                      );
-                    })}
+                            onMouseEnter={(e) => {
+                              if (!isSubActive)
+                                e.currentTarget.style.background =
+                                  "rgba(212,175,55,0.1)";
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!isSubActive)
+                                e.currentTarget.style.background = "";
+                            }}
+                          >
+                            {sub.title}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
+
+                {/* Divider */}
+                <div
+                  className="my-1 h-px mx-2 opacity-20"
+                  style={{ background: "#D4AF37" }}
+                />
               </div>
             );
           })}
         </nav>
+
+        {/* Bottom glow strip */}
+        <div
+          className="h-0.5 w-full"
+          style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+        />
       </aside>
     </>
   );

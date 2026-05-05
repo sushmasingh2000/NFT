@@ -76,9 +76,37 @@ const JoinMember = () => {
    ];
  });
   return (
-    <div className="p-2">
-      <div className="bg-gray-800 rounded-lg shadow-lg p-3 text-white border border-gray-700 mb-6">
-        <h2 className="text-xl font-semibold mb-4 text-gray-200">Direct Team</h2>
+    <div
+      className="min-h-screen p-4 sm:p-6"
+      style={{ background: "linear-gradient(135deg, #0a0800 0%, #1a1200 40%, #0d0900 100%)" }}
+    >
+      <div
+        className="h-0.5 w-full mb-6 rounded-full"
+        style={{ background: "linear-gradient(90deg, transparent, #D4AF37, transparent)" }}
+      />
+
+      <div
+        className="relative rounded-2xl p-5 mb-6 overflow-hidden"
+        style={{
+          background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+          border: "1px solid rgba(212,175,55,0.35)",
+          boxShadow: "0 0 30px rgba(212,175,55,0.07)",
+        }}
+      >
+        <div
+          className="absolute top-0 right-0 w-28 h-28 rounded-bl-full opacity-10 pointer-events-none"
+          style={{ background: "radial-gradient(circle, #FFD700, transparent)" }}
+        />
+        <h2
+          className="text-xl font-extrabold tracking-wide"
+          style={{
+            background: "linear-gradient(90deg, #FFD700, #FFF0A0, #D4AF37)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          Direct Team
+        </h2>
 
         {/* <div className="flex flex-col sm:flex-wrap md:flex-row items-center gap-3 sm:gap-4 w-full text-sm sm:text-base">
           <input
@@ -129,21 +157,18 @@ const JoinMember = () => {
       </div>
 
 
-      {/* Main Table Section */}
-      <div className="bg-gray-800 rounded-lg shadow-lg p-3 text-white border border-gray-700">
-        <CustomTable
-          tablehead={tablehead}
-          tablerow={tablerow}
-          isLoading={isLoading}
-        />
-
-
-        {/* Pagination */}
-        <CustomToPagination
-          page={page}
-          setPage={setPage}
-          data={allData}
-        />
+      <div
+        className="rounded-2xl p-4 sm:p-5"
+        style={{
+          background: "linear-gradient(145deg, #1a1200, #0f0a00)",
+          border: "1px solid rgba(212,175,55,0.3)",
+          boxShadow: "0 4px 24px rgba(0,0,0,0.5)",
+        }}
+      >
+        <CustomTable tablehead={tablehead} tablerow={tablerow} isLoading={isLoading} />
+        <div className="mt-4">
+          <CustomToPagination page={page} setPage={setPage} data={allData} />
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
-// export const domain = 'http://192.168.18.214:9005';
-export const domain = "https://nftvault.biz";
-// export const frontend = 'http://localhost:3000';
-export const frontend = "https://nftvault.biz";
+export const domain = 'http://192.168.18.120:9005';
+// export const domain = "https://nftvault.biz";
+export const frontend = 'http://localhost:3001';
+// export const frontend = "https://nftvault.biz";
 export const dollar = "$";
 export const reciepientaddress = "0x06a178358A151631FdBb83A334108182F4fd1142";
 export const token_contract = "0x9e5aac1ba1a2e6aed6b32689dfcf62a509ca96f3";
@@ -43,7 +43,6 @@ export const endpoint = {
   member_topup_nft_wallet_admin: `${domain}/api/v1/member-topup-nft-wallet-by-admin`,
   activation_request: `${domain}/api/v1/activation-request`,
   dummy_activation_request: `${domain}/api/v1/activation-dummy-request`,
-  activation_request: `${domain}/api/v1/activation-request`,
    nft_wallet_activation_request: `${domain}/api/v1/activation-request-wallet`,
   dummy_nft_wallet_activation_request: `${domain}/api/v1/activation-dummy-request-nft-wallet`,
 
